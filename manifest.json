@@ -1,0 +1,24 @@
+
+{
+  "name": "YUKK FOREX SIGNAL",
+  "short_name": "YUKK FOREX",
+  "description": "YUKK FOREX SIGNAL Trading Dashboard",
+  "start_url": "/yukk-forex-signal/",
+  "scope": "/yukk-forex-signal/",
+  "display": "standalone",
+  "background_color": "#07110e",
+  "theme_color": "#07110e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/yukk-forex-signal/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/yukk-forex-signal/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
