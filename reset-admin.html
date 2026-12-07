@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07110e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YUKK Admin">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<title>YUKK FOREX SIGNAL — Admin Password Reset</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 16px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at top,#123629 0,#07110e 52%,#050908 100%);font-family:Arial,"Noto Sans Khmer",sans-serif;color:#eef8f1}.card{width:100%;max-width:440px;background:#0d1b15;border:1px solid #244333;border-radius:20px;padding:25px;box-shadow:0 20px 70px #0008}.logo{text-align:center;font-size:13px;letter-spacing:2px;color:#74d99b;font-weight:800}h1{text-align:center;font-size:23px;margin:12px 0 6px}.sub{text-align:center;color:#9bb5a5;font-size:13px;line-height:1.7;margin:0 0 22px}label{display:block;font-size:13px;color:#c7d8cd;margin:15px 0 7px}input{width:100%;padding:14px;border-radius:11px;border:1px solid #315440;background:#07110d;color:white;font-size:15px;outline:none}input:focus{border-color:#52d58b;box-shadow:0 0 0 3px #52d58b22}.pw{display:flex;gap:8px}.pw input{min-width:0}.show{border:1px solid #315440;border-radius:10px;background:#14271d;color:#ccebd7;padding:0 12px}.submit,.install{width:100%;margin-top:20px;padding:14px;border:0;border-radius:11px;background:linear-gradient(90deg,#20b66b,#62df91);color:#04150b;font-size:15px;font-weight:800}.install{margin-top:10px;background:#183326;color:#c9f2d8;border:1px solid #315440}.submit:disabled{opacity:.55}#status{display:none;margin-top:15px;padding:13px;border-radius:10px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}#status.ok{display:block;background:#123b27;color:#a9f2c3;border:1px solid #26784a}#status.err{display:block;background:#3b1919;color:#ffbaba;border:1px solid #843838}.note{font-size:12px;color:#90a99a;line-height:1.75;margin-top:18px}.steps{padding:12px;border:1px solid #294536;border-radius:11px;background:#0a1510;color:#b5cbbd;font-size:12px;line-height:1.7;margin-top:14px}button{cursor:pointer}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="logo">YUKK FOREX SIGNAL</div>
+ <h1>កំណត់ Password Admin ថ្មី</h1>
+ <p class="sub">Reset existing administrator password</p>
+ <form id="resetForm">
+  <label for="resetKey">Admin Reset Key</label>
+  <input id="resetKey" type="password" autocomplete="off" required placeholder="បញ្ចូល ADMIN_RESET_KEY">
+  <label for="username">Admin Username ចាស់</label>
+  <input id="username" type="text" autocomplete="username" required placeholder="បញ្ចូល Username របស់ Admin">
+  <label for="password">Password ថ្មី (យ៉ាងតិច 10 តួ)</label>
+  <div class="pw"><input id="password" type="password" minlength="10" autocomplete="new-password" required placeholder="បញ្ចូល Password ថ្មី"><button class="show" type="button" data-target="password">Show</button></div>
+  <label for="confirm">បញ្ជាក់ Password ថ្មី</label>
+  <div class="pw"><input id="confirm" type="password" minlength="10" autocomplete="new-password" required placeholder="បញ្ចូល Password ម្តងទៀត"><button class="show" type="button" data-target="confirm">Show</button></div>
+  <button class="submit" id="submit" type="submit">RESET ADMIN PASSWORD</button>
+  <div id="status" role="status" aria-live="polite"></div>
+ </form>
+ <button class="install" id="installBtn" type="button" hidden>ADD TO HOME SCREEN</button>
+ <div class="steps"><b>ដំឡើងលើ iPhone៖</b><br>បើកទំព័រនេះក្នុង Safari → ចុចប៊ូតុង Share (រូបការ៉េមានព្រួញឡើង) → ជ្រើស Add to Home Screen → ចុច Add។</div>
+ <p class="note">ត្រូវកំណត់ Secret ឈ្មោះ <b>ADMIN_RESET_KEY</b> ក្នុង Cloudflare Worker ជាមុន។ កុំផ្ញើ Reset Key ឬ Password មកក្នុង Chat។ ការកំណត់ Password ថ្មីនឹងបិទ Session ចាស់ទាំងអស់។</p>
+</main>
+<script>
+const API="https://yukk-forex-bot.darayuthhvom.workers.dev";
+const form=document.getElementById('resetForm');
+const statusBox=document.getElementById('status');
+const submit=document.getElementById('submit');
+let installPrompt=null;
+function show(message,ok){statusBox.textContent=message;statusBox.className=ok?'ok':'err';statusBox.style.display='block'}
+document.querySelectorAll('.show').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.target);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide'}));
+form.addEventListener('submit',async e=>{e.preventDefault();statusBox.style.display='none';const resetKey=document.getElementById('resetKey').value.trim();const username=document.getElementById('username').value.trim().toLowerCase();const password=document.getElementById('password').value;const confirm=document.getElementById('confirm').value;if(password.length<10)return show('Password ថ្មីត្រូវមានយ៉ាងតិច 10 តួ។',false);if(password!==confirm)return show('Password និង Confirm Password មិនដូចគ្នាទេ។',false);submit.disabled=true;submit.textContent='កំពុងកំណត់ Password...';try{const r=await fetch(API+'/api/auth/reset-admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({resetKey,username,password})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.success)throw new Error(data.error||'មិនអាច Reset Password បានទេ។');show('ជោគជ័យ! Password Admin ត្រូវបានប្តូររួចហើយ។ សូមប្រើ Username ដដែល និង Password ថ្មី ដើម្បី Login។',true);form.reset()}catch(err){show(err.message||'មិនអាចភ្ជាប់ទៅ Worker បានទេ។',false)}finally{submit.disabled=false;submit.textContent='RESET ADMIN PASSWORD'}});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=document.getElementById('installBtn');b.hidden=false;b.addEventListener('click',async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.hidden=true},{once:true})});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}))}
+</script>
+</body></html>
