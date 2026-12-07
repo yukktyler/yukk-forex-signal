@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07110e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>YUKK FOREX SIGNAL</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+:root {
+ --bg:#07110e;--panel:#0d1b16;--panel2:#11251c;
+ --line:#20382d;--green:#42e69a;--red:#ff6474;
+ --yellow:#f5c65b;--text:#e9f5ee;--muted:#8da99a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;padding:0 0 35px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{padding:17px 16px;border-bottom:1px solid var(--line);
+ display:flex;justify-content:space-between;align-items:center;
+ position:sticky;top:0;background:#07110ef2;z-index:5}
+.brand{font-weight:900;letter-spacing:1px;color:var(--green)}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.container{max-width:1100px;margin:auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);
+ border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 15px}
+h3{font-size:14px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:12px}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.yellow{color:var(--yellow)}
+input,select{width:100%;background:#07140f;border:1px solid var(--line);
+ border-radius:9px;padding:12px;color:var(--text);outline:none;margin:6px 0 12px}
+button{border:0;border-radius:9px;padding:11px 14px;
+ background:var(--green);color:#062015;font-weight:800}
+button.secondary{background:#1a3025;color:var(--text);
+ border:1px solid var(--line)}
+button.danger{background:#54232b;color:#fff}
+button.warning{background:#493b19;color:#ffe09a}
+button:disabled{opacity:.5}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--panel2);border:1px solid var(--line);
+ border-radius:12px;padding:14px}
+.stat b{font-size:20px;display:block;margin-top:7px}
+.symbols{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.symbol{padding:12px 5px;background:var(--panel2);color:var(--muted);
+ border:1px solid var(--line)}
+.symbol.active{border-color:var(--green);color:var(--green)}
+.signal{font-size:26px;font-weight:900;margin:12px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.metric{background:#07140f;padding:12px;border-radius:9px}
+.metric small{color:var(--muted);display:block;margin-bottom:7px}
+.metric b{font-size:14px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);
+ font-size:12px;white-space:nowrap}
+th{color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.badge{padding:5px 8px;border-radius:6px;background:#183326;
+ color:var(--green);font-size:10px;font-weight:bold}
+.badge.red{background:#422128;color:#ff8b98}
+.badge.yellow{background:#40371d;color:#ffdc82}
+#loginPage{max-width:420px;margin:12vh auto;padding:18px}
+#loginPage .card{padding:25px}
+#loginPage h1{font-size:25px;color:var(--green)}
+#message{font-size:12px;min-height:18px;margin-bottom:8px}
+#chart{height:480px;width:100%;border:0;border-radius:10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:15px}
+.tabs button{white-space:nowrap}
+.section-title{display:flex;justify-content:space-between;align-items:center;
+ margin-bottom:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:650px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .container{padding:11px}
+ #chart{height:380px}
+ header{padding:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">YUKK FOREX SIGNAL<small>SMART TRADING DASHBOARD</small></div>
+ <button class="secondary hidden" id="logoutBtn" onclick="logout()">LOGOUT</button>
+</header>
+
+<div id="loginPage">
+ <div class="card">
+  <h1>YUKK FOREX</h1>
+  <p class="muted">SIGNAL SYSTEM LOGIN</p>
+  <div id="message"></div>
+  <label class="muted">USERNAME</label>
+  <input id="username" placeholder="Enter username" autocomplete="username">
+  <label class="muted">PASSWORD</label>
+  <input id="password" type="password" placeholder="Enter password" autocomplete="current-password">
+  <button style="width:100%" onclick="login()" id="loginBtn">LOGIN</button>
+ </div>
+</div>
+
+<main id="app" class="hidden">
+<div class="container">
+
+<div class="section-title">
+ <div><b id="welcome">Dashboard</b><div class="muted" id="roleText"></div></div>
+ <span class="badge" id="connection">CONNECTED</span>
+</div>
+
+<div class="tabs">
+ <button onclick="showTab('dashboard')">Dashboard</button>
+ <button class="secondary" onclick="showTab('history')">History</button>
+ <button class="secondary adminOnly hidden" onclick="showTab('users')">Users</button>
+ <button class="secondary adminOnly hidden" onclick="showTab('settings')">Settings</button>
+</div>
+
+<section id="dashboardTab">
+ <div class="grid">
+  <div class="stat"><span class="muted">TOTAL SIGNALS</span><b id="totalSignals">0</b></div>
+  <div class="stat"><span class="muted">TP HIT</span><b class="green" id="tpCount">0</b></div>
+  <div class="stat"><span class="muted">SL HIT</span><b class="red" id="slCount">0</b></div>
+ </div>
+
+ <div class="card" style="margin-top:14px">
+  <h2>MARKET SELECT</h2>
+  <div class="symbols">
+   <button class="symbol active" data-symbol="XAUUSD" onclick="selectSymbol('XAUUSD')">XAUUSD</button>
+   <button class="symbol" data-symbol="BTCUSD" onclick="selectSymbol('BTCUSD')">BTCUSD</button>
+   <button class="symbol" data-symbol="NAS100" onclick="selectSymbol('NAS100')">NAS100</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="section-title">
+   <h2>TECHNICAL SIGNAL</h2>
+   <button class="secondary" onclick="loadMarket()">REFRESH</button>
+  </div>
+  <div class="row">
+   <div><span class="muted">SYMBOL</span><h3 id="symbolName">XAUUSD</h3></div>
+   <div>
+    <span class="muted">TIMEFRAME</span>
+    <select id="timeframe" onchange="loadMarket()">
+     <option value="5min">5 MIN</option>
+     <option value="15min">15 MIN</option>
+     <option value="30min">30 MIN</option>
+     <option value="1h">1 HOUR</option>
+    </select>
+   </div>
+  </div>
+  <div class="signal" id="direction">WAITING...</div>
+  <p class="muted" id="reason">Loading market data...</p>
+  <div class="metrics">
+   <div class="metric"><small>ENTRY</small><b id="entry">--</b></div>
+   <div class="metric"><small>STOP LOSS</small><b class="red" id="sl">--</b></div>
+   <div class="metric"><small>TAKE PROFIT 1</small><b class="green" id="tp1">--</b></div>
+   <div class="metric"><small>TAKE PROFIT 2</small><b class="green" id="tp2">--</b></div>
+   <div class="metric"><small>TAKE PROFIT 3</small><b class="green" id="tp3">--</b></div>
+   <div class="metric"><small>RSI</small><b id="rsi">--</b></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Signal score: <b id="score">--</b></p>
+ </div>
+
+ <div class="card">
+  <h2>TRADINGVIEW CHART</h2>
+  <iframe id="chart" title="TradingView chart"
+   src="https://www.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=15&hidesidetoolbar=1&symboledit=1&saveimage=1&toolbarbg=07110e&theme=dark&style=1&timezone=Asia%2FPhnom_Penh&withdateranges=1&hideideas=1&studies=%5B%5D"
+   allowtransparency="true" scrolling="no"></iframe>
+ </div>
+</section>
+
+<section id="historyTab" class="hidden">
+ <div class="card">
+  <div class="section-title">
+   <h2>SIGNAL HISTORY</h2>
+   <button class="secondary" onclick="loadHistory()">REFRESH</button>
+  </div>
+  <div class="row adminOnly hidden" style="margin-bottom:12px">
+   <button class="secondary" onclick="selectAllSignals()">SELECT ALL</button>
+   <button class="danger" onclick="deleteSelected()">DELETE SELECTED</button>
+  </div>
+  <div class="tablewrap">
+   <table>
+    <thead><tr>
+     <th class="adminOnly hidden">SELECT</th><th>DATE</th><th>SYMBOL</th>
+     <th>TYPE</th><th>ENTRY</th><th>SL</th><th>TP1</th><th>TP2</th>
+     <th>TP3</th><th>STATUS</th><th>EVENTS</th>
+    </tr></thead>
+    <tbody id="historyRows">
+     <tr><td colspan="11">Loading...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section id="usersTab" class="hidden adminOnly">
+ <div class="card">
+  <h2>CREATE NEW USER</h2>
+  <label class="muted">USERNAME</label>
+  <input id="newUsername" placeholder="New username">
+  <label class="muted">PASSWORD (8+ CHARACTERS)</label>
+  <input id="newPassword" placeholder="New password">
+  <label class="muted">ACCOUNT EXPIRY (OPTIONAL)</label>
+  <input id="newExpiry" type="date">
+  <button onclick="createUser()">CREATE USER</button>
+ </div>
+
+ <div class="card">
+  <div class="section-title"><h2>USER MANAGEMENT</h2>
+   <button class="secondary" onclick="loadUsers()">REFRESH</button>
+  </div>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th>USERNAME</th><th>ROLE</th><th>STATUS</th><th>EXPIRY</th><th>ACTIONS</th></tr></thead>
+    <tbody id="userRows"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section id="settingsTab" class="hidden adminOnly">
+ <div class="card">
+  <h2>WORKER SETTINGS</h2>
+  <label class="muted">CLOUDFLARE WORKER URL</label>
+  <input id="workerUrl" placeholder="https://your-worker.workers.dev">
+  <button onclick="saveWorker()">SAVE WORKER URL</button>
+ </div>
+ <div class="card">
+  <h2>TELEGRAM TEST</h2>
+  <p class="muted">Send a test message to your configured Telegram chat.</p>
+  <button onclick="telegramTest()">SEND TEST MESSAGE</button>
+ </div>
+ <div class="card">
+  <h2>ADMIN SCAN</h2>
+  <button class="warning" onclick="adminScan()">RUN MARKET SCAN NOW</button>
+ </div>
+ <div class="card">
+  <h2>NOTIFICATION</h2>
+  <p class="muted">Register this app's service worker and request notification permission.</p>
+  <button onclick="enableNotifications()">ENABLE NOTIFICATIONS</button>
+  <p id="pushStatus" class="muted"></p>
+ </div>
+</section>
+
+</div>
+</main>
+
+<footer>YUKK FOREX SIGNAL · MARKET INFORMATION ONLY</footer>
+
+<script>
+const DEFAULT_API = "https://yukk-forex-bot.darayuthhvom.workers.dev";
+let API = localStorage.getItem("yukk_worker") || DEFAULT_API;
+let TOKEN = localStorage.getItem("yukk_token") || "";
+let ME = null;
+let SYMBOL = "XAUUSD";
+let HISTORY = [];
+
+const $ = id => document.getElementById(id);
+const fmt = n => n === null || n === undefined ? "--" :
+ Number(n).toLocaleString("en-US",{maximumFractionDigits:5});
+
+function message(msg, good=false) {
+ $("message").textContent = msg;
+ $("message").style.color = good ? "var(--green)" : "var(--red)";
+}
+
+function workerUrl() {
+ return ($("workerUrl")?.value || API).trim().replace(/\/+$/,"");
+}
+
+async function api(path, options={}) {
+ const headers = {"Content-Type":"application/json",...(options.headers||{})};
+ if (TOKEN) headers.Authorization = "Bearer " + TOKEN;
+
+ const response = await fetch(workerUrl()+path,{
+  ...options,headers
+ });
+
+ let data;
+ try { data = await response.json(); }
+ catch { throw new Error("Invalid server response"); }
+
+ if (!response.ok || data.ok === false) {
+  if (response.status === 401) {
+   logout(false);
+  }
+  throw new Error(data.error || "Request failed");
+ }
+ return data;
+}
+
+async function login() {
+ const username = $("username").value.trim();
+ const password = $("password").value;
+ if (!username || !password) return message("Please enter username and password");
+
+ $("loginBtn").disabled = true;
+ $("loginBtn").textContent = "PLEASE WAIT...";
+ try {
+  API = localStorage.getItem("yukk_worker") || DEFAULT_API;
+  const response = await fetch(API+"/api/auth/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({username,password})
+  });
+  const data = await response.json();
+  if (!response.ok || !data.ok) throw new Error(data.error || "Login failed");
+
+  TOKEN = data.token;
+  ME = data.user;
+  localStorage.setItem("yukk_token",TOKEN);
+  await startApp();
+ } catch(e) {
+  message(e.message);
+ } finally {
+  $("loginBtn").disabled = false;
+  $("loginBtn").textContent = "LOGIN";
+ }
+}
+
+async function startApp() {
+ $("loginPage").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("logoutBtn").classList.remove("hidden");
+ $("welcome").textContent = ME.username;
+ $("roleText").textContent = (ME.role || "user").toUpperCase();
+ $("workerUrl").value = API;
+
+ document.querySelectorAll(".adminOnly").forEach(el=>{
+  el.classList.toggle("hidden",ME.role !== "admin");
+ });
+
+ await Promise.allSettled([loadMarket(),loadHistory()]);
+ if (ME.role === "admin") await loadUsers();
+ showTab("dashboard");
+}
+
+async function verifySession() {
+ if (!TOKEN) return;
+ try {
+  API = localStorage.getItem("yukk_worker") || DEFAULT_API;
+  const data = await api("/api/auth/me");
+  ME = data.user;
+  await startApp();
+ } catch(e) {
+  logout(false);
+ }
+}
+
+async function logout(callServer=true) {
+ if (callServer && TOKEN) {
+  try { await api("/api/auth/logout",{method:"POST"}); } catch {}
+ }
+ TOKEN = "";
+ ME = null;
+ localStorage.removeItem("yukk_token");
+ $("app").classList.add("hidden");
+ $("logoutBtn").classList.add("hidden");
+ $("loginPage").classList.remove("hidden");
+}
+
+function showTab(tab) {
+ ["dashboard","history","users","settings"].forEach(x=>{
+  $(x+"Tab").classList.toggle("hidden",x !== tab);
+ });
+ if (tab === "history") loadHistory();
+ if (tab === "users" && ME?.role === "admin") loadUsers();
+}
+
+function selectSymbol(symbol) {
+ SYMBOL = symbol;
+ $("symbolName").textContent = symbol;
+ document.querySelectorAll(".symbol").forEach(b=>{
+  b.classList.toggle("active",b.dataset.symbol === symbol);
+ });
+ updateChart();
+ loadMarket();
+}
+
+function updateChart() {
+ const map = {
+  XAUUSD:"OANDA%3AXAUUSD",
+  BTCUSD:"BITSTAMP%3ABTCUSD",
+  NAS100:"NASDAQ%3ANDX"
+ };
+ $("chart").src =
+ "https://www.tradingview.com/widgetembed/?symbol="+map[SYMBOL]+
+ "&interval=15&hidesidetoolbar=1&theme=dark&style=1&timezone=Asia%2FPhnom_Penh";
+}
+
+async function loadMarket() {
+ if (!TOKEN) return;
+ $("direction").textContent = "LOADING...";
+ try {
+  const interval = $("timeframe").value;
+  const data = await api("/api/market?symbol="+encodeURIComponent(SYMBOL)+
+   "&interval="+encodeURIComponent(interval));
+  const a = data.analysis || {};
+  $("direction").textContent = a.side || "WAIT";
+  $("direction").className = "signal "+(a.side==="BUY"?"green":a.side==="SELL"?"red":"yellow");
+  $("reason").textContent = a.reason || "--";
+  $("entry").textContent = fmt(a.entry);
+  $("sl").textContent = fmt(a.sl);
+  $("tp1").textContent = fmt(a.tp1);
+  $("tp2").textContent = fmt(a.tp2);
+  $("tp3").textContent = fmt(a.tp3);
+  $("rsi").textContent = fmt(a.rsi);
+  $("score").textContent = (a.score ?? "--")+"%";
+  $("connection").textContent = "ONLINE";
+  $("connection").className = "badge";
+ } catch(e) {
+  $("direction").textContent = "DATA ERROR";
+  $("reason").textContent = e.message;
+  $("connection").textContent = "OFFLINE";
+  $("connection").className = "badge red";
+ }
+}
+
+async function loadHistory() {
+ if (!TOKEN) return;
+ try {
+  const data = await api("/api/signals/history");
+  HISTORY = data.signals || [];
+  renderHistory();
+  updateStats();
+ } catch(e) {
+  $("historyRows").innerHTML =
+   `<tr><td colspan="11">${escapeHTML(e.message)}</td></tr>`;
+ }
+}
+
+function escapeHTML(value) {
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function statusClass(status) {
+ if (status === "SL_HIT") return "badge red";
+ if (status?.includes("TP")) return "badge";
+ return "badge yellow";
+}
+
+function renderHistory() {
+ const admin = ME?.role === "admin";
+ const rows = HISTORY.map(s=>{
+  const events = (s.logs || []).map(x=>escapeHTML(x.event)).join(", ") || "--";
+  return `<tr>
+   ${admin?`<td><input type="checkbox" class="signalCheck" value="${escapeHTML(s.id)}"></td>`:""}
+   <td>${escapeHTML(s.created_at || "--")}</td>
+   <td>${escapeHTML(s.symbol)}</td>
+   <td>${escapeHTML(s.side)}</td>
+   <td>${fmt(s.entry)}</td>
+   <td>${fmt(s.sl)}</td>
+   <td>${fmt(s.tp1)}</td>
+   <td>${fmt(s.tp2)}</td>
+   <td>${fmt(s.tp3)}</td>
+   <td><span class="${statusClass(s.status)}">${escapeHTML(s.status)}</span></td>
+   <td>${events}</td>
+  </tr>`;
+ }).join("");
+
+ $("historyRows").innerHTML = rows ||
+  `<tr><td colspan="${admin?11:10}">No signal history yet</td></tr>`;
+}
+
+function updateStats() {
+ $("totalSignals").textContent = HISTORY.length;
+ $("tpCount").textContent = HISTORY.filter(s=>
+  ["TP1_HIT","TP2_HIT","TP3_HIT"].includes(s.status)).length;
+ $("slCount").textContent = HISTORY.filter(s=>s.status==="SL_HIT").length;
+}
+
+function selectAllSignals() {
+ document.querySelectorAll(".signalCheck").forEach(x=>x.checked=true);
+}
+
+async function deleteSelected() {
+ const ids = [...document.querySelectorAll(".signalCheck:checked")].map(x=>x.value);
+ if (!ids.length) return alert("Please select signals first");
+ if (!confirm("Delete "+ids.length+" selected signals?")) return;
+
+ try {
+  await api("/api/admin/signals",{
+   method:"DELETE",
+   body:JSON.stringify({ids})
+  });
+  alert("Selected signals deleted");
+  await loadHistory();
+ } catch(e) { alert(e.message); }
+}
+
+async function createUser() {
+ const username = $("newUsername").value.trim();
+ const password = $("newPassword").value;
+ const date = $("newExpiry").value;
+ if (!username || password.length < 8) {
+  return alert("Enter username and password with at least 8 characters");
+ }
+
+ let expiresAt = null;
+ if (date) expiresAt = new Date(date+"T23:59:59").toISOString();
+
+ try {
+  await api("/api/admin/users",{
+   method:"POST",
+   body:JSON.stringify({username,password,expiresAt})
+  });
+  alert("User created successfully");
+  $("newUsername").value = "";
+  $("newPassword").value = "";
+  $("newExpiry").value = "";
+  loadUsers();
+ } catch(e) { alert(e.message); }
+}
+
+async function loadUsers() {
+ if (ME?.role !== "admin") return;
+ try {
+  const data = await api("/api/admin/users");
+  $("userRows").innerHTML = (data.users || []).map(u=>`
+   <tr>
+    <td>${escapeHTML(u.username)}</td>
+    <td>${escapeHTML(u.role)}</td>
+    <td><span class="${u.status==="active"?"badge":"badge red"}">${escapeHTML(u.status)}</span></td>
+    <td>${escapeHTML(u.expiresAt || "Never")}</td>
+    <td>
+     <button class="secondary" onclick="toggleUser('${u.id}','${u.status}')">
+      ${u.status==="active"?"DISABLE":"ENABLE"}
+     </button>
+     <button class="danger" onclick="deleteUser('${u.id}')">DELETE</button>
+    </td>
+   </tr>`).join("");
+ } catch(e) { alert(e.message); }
+}
+
+async function toggleUser(id,status) {
+ try {
+  await api("/api/admin/users/"+encodeURIComponent(id),{
+   method:"PATCH",
+   body:JSON.stringify({status:status==="active"?"disabled":"active"})
+  });
+  loadUsers();
+ } catch(e) { alert(e.message); }
+}
+
+async function deleteUser(id) {
+ if (!confirm("Delete this user?")) return;
+ try {
+  await api("/api/admin/users/"+encodeURIComponent(id),{method:"DELETE"});
+  loadUsers();
+ } catch(e) { alert(e.message); }
+}
+
+async function telegramTest() {
+ try {
+  await api("/api/admin/telegram-test",{method:"POST"});
+  alert("Telegram test sent");
+ } catch(e) { alert(e.message); }
+}
+
+async function adminScan() {
+ if (!confirm("Run market scan now?")) return;
+ try {
+  await api("/api/admin/scan",{method:"POST"});
+  alert("Scan request completed");
+  loadHistory();
+ } catch(e) { alert(e.message); }
+}
+
+function saveWorker() {
+ const value = $("workerUrl").value.trim().replace(/\/+$/,"");
+ if (!value.startsWith("https://")) return alert("Enter a valid HTTPS Worker URL");
+ API = value;
+ localStorage.setItem("yukk_worker",API);
+ alert("Worker URL saved. Please login again.");
+ logout(false);
+}
+
+async function enableNotifications() {
+ try {
+  if (!("serviceWorker" in navigator)) throw new Error("Service Worker not supported");
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") throw new Error("Notification permission not granted");
+
+  const registration = await navigator.serviceWorker.register("./sw.js");
+  $("pushStatus").textContent = "Service Worker registered. Push delivery requires VAPID setup.";
+  alert("Notification permission enabled. Push delivery still needs VAPID configuration.");
+ } catch(e) {
+  $("pushStatus").textContent = e.message;
+  alert(e.message);
+ }
+}
+
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(console.error);
+ });
+}
+
+setInterval(()=>{
+ if (TOKEN && !$("dashboardTab").classList.contains("hidden")) loadMarket();
+},60000);
+
+setInterval(()=>{
+ if (TOKEN) loadHistory();
+},120000);
+
+verifySession();
+</script>
+</body>
+</html>
