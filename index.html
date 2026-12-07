@@ -1,0 +1,522 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07110e">
+<title>YUKK FOREX SIGNAL</title>
+<style>
+:root{--bg:#07110e;--panel:#0d1b16;--line:#20382d;--green:#42e69a;--muted:#8ba99a;--red:#ff6677;--yellow:#f4c66a;--text:#edf8f1}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#183b2b 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1120px;margin:auto;padding:20px 16px 50px}
+.top,.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:43px;height:43px;border:1px solid #3a805e;border-radius:13px;display:grid;place-items:center;color:var(--green);font-weight:900;font-size:22px}
+.brand h1{font-size:18px;letter-spacing:1.5px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}
+.pill,.tag{border:1px solid var(--line);border-radius:30px;padding:6px 11px;color:var(--muted);font-size:12px}
+.panel{background:linear-gradient(145deg,#10231b,#0a1712);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 14px 40px #0003}
+.login{max-width:420px;margin:8vh auto 0;padding:26px}
+.login h2,.headrow h2{margin:0;font-size:21px}
+.sub,.muted{color:var(--muted)}
+.sub{margin:0 0 22px;font-size:13px}
+.field{display:grid;gap:7px;margin:14px 0}
+.field label{font-size:12px;color:#a9c5b5}
+.field input,.field select,.control{width:100%;background:#07130e;color:var(--text);border:1px solid #294536;border-radius:10px;padding:12px 13px;outline:none}
+.btn{border:0;border-radius:10px;background:var(--green);color:#062015;font-weight:800;padding:11px 15px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.full{width:100%;margin-top:8px}
+.btn.secondary{background:#183629;color:#c9f7dc;border:1px solid #315d45}
+.btn.danger{background:#421d25;color:#ffb8c0;border:1px solid #793340}
+.error{color:#ff9aa5;font-size:13px;min-height:20px;margin-top:10px}
+.hide{display:none!important}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:11px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.asset{width:100%;text-align:left;background:#0a1712;border:1px solid var(--line);border-radius:14px;padding:15px;color:var(--text)}
+.asset.active{border-color:var(--green)}
+.asset b{display:block;font-size:13px}
+.price{display:block;font-size:22px;font-weight:800;margin:8px 0 2px}
+.section{margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.signal{font-size:35px;font-weight:900}
+.buy,.good{color:var(--green)}
+.sell,.bad{color:var(--red)}
+.wait{color:var(--yellow)}
+.scorebar{height:7px;background:#20382d;border-radius:20px;overflow:hidden;margin:10px 0}
+.scorebar span{display:block;height:100%;background:var(--green);width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat,.level{background:#07130e;border:1px solid var(--line);padding:12px;border-radius:11px}
+.stat small,.level small{display:block;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:15px}
+.level b{font-size:15px;overflow-wrap:anywhere}
+.checks{font-size:13px;color:#b8d1c2;margin-top:12px}
+.status{font-size:12px;margin-top:10px;color:var(--muted)}
+.chartbox{height:380px;overflow:hidden;border-radius:12px;background:#07130e}
+.chartbox iframe{width:100%;height:100%;border:0}
+.formrow{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:9px;align-items:end}
+.formrow .field{margin:0}
+.inputtools{display:flex;gap:6px}
+.inputtools input{min-width:0;flex:1}
+.mini{white-space:nowrap;padding:8px 10px;font-size:12px}
+.credentialbox{margin-top:12px;padding:13px;border:1px solid #315d45;background:#07130e;border-radius:12px}
+.credentialline{display:grid;grid-template-columns:85px minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:8px}
+.credentialline code{overflow-wrap:anywhere;color:#dfffee}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:580px;font-size:13px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}
+th{color:var(--muted)}
+.history-status{font-size:11px;font-weight:800;padding:5px 8px;border-radius:20px;background:#183629;color:var(--green);white-space:nowrap}
+.history-status.sl{background:#421d25;color:#ff9aa5}
+.history-status.active{background:#332b17;color:#f4c66a}
+.history-status.tp{background:#153c2b;color:#42e69a}
+.history-select{width:18px;height:18px;accent-color:var(--green)}
+.history-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.foot{text-align:center;color:#648372;font-size:11px;margin:22px 0 0}
+@media(max-width:700px){
+.wrap{padding:14px 12px 35px}
+.grid3,.two{grid-template-columns:1fr}
+.levels{grid-template-columns:repeat(2,1fr)}
+.formrow{grid-template-columns:1fr 1fr}
+.formrow .btn{grid-column:1/-1}
+.chartbox{height:300px}
+.login{margin-top:5vh}
+.top{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div class="brand"><div class="logo">Y</div><div><h1>YUKK FOREX SIGNAL</h1><small>SMART MARKET INTELLIGENCE</small></div></div>
+<div class="pill" id="topState">● SECURE ACCESS</div>
+</header>
+
+<section id="loginView" class="panel login">
+<h2>Welcome back</h2>
+<p class="sub">Sign in to access your trading dashboard.</p>
+<form id="loginForm">
+<div class="field"><label>USERNAME</label><input id="loginUsername" autocomplete="username" autocapitalize="none" required placeholder="Enter username"></div>
+<div class="field"><label>PASSWORD</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter password"></div>
+<button class="btn full" id="loginButton">SIGN IN</button>
+</form>
+<div class="error" id="loginError" role="alert"></div>
+<p class="small muted">Access is provided by your administrator.</p>
+</section>
+
+<main id="dashboardView" class="hide">
+<div class="headrow">
+<div><h2>Trading Dashboard</h2><div class="muted small" id="welcomeUser"></div></div>
+<div class="actions"><button class="btn secondary" id="refreshBtn">↻ Refresh</button><button class="btn danger" id="logoutBtn">Log out</button></div>
+</div>
+
+<div class="grid3" id="marketCards">
+<button class="asset active" data-symbol="XAUUSD"><b>XAUUSD · GOLD</b><span class="price">—</span><span class="small muted">Loading…</span></button>
+<button class="asset" data-symbol="BTCUSD"><b>BTCUSD · BITCOIN</b><span class="price">—</span><span class="small muted">Loading…</span></button>
+<button class="asset" data-symbol="NAS100"><b>NAS100 · NASDAQ</b><span class="price">—</span><span class="small muted">Loading…</span></button>
+</div>
+
+<div class="two section">
+<section class="panel">
+<div class="headrow"><h2>Technical Signal</h2><span class="pill" id="timeframeLabel">5 MIN</span></div>
+<div class="muted small" id="activeSymbol">XAUUSD</div>
+<div class="signal wait" id="signalSide">WAIT</div>
+<div class="muted small" id="signalReason">Waiting for market data…</div>
+<div class="scorebar"><span id="scoreBar"></span></div>
+<div class="headrow"><span class="muted small">Signal strength</span><b id="scoreText">—</b></div>
+<div class="stats">
+<div class="stat"><small>RSI</small><b id="rsiValue">—</b></div>
+<div class="stat"><small>BULLISH</small><b id="bullValue">—</b></div>
+<div class="stat"><small>BEARISH</small><b id="bearValue">—</b></div>
+</div>
+<div class="checks" id="signalChecks">Market conditions will appear here.</div>
+</section>
+
+<section class="panel">
+<div class="headrow"><h2>Trade Setup</h2><span class="pill">RISK LEVELS</span></div>
+<div class="levels">
+<div class="level"><small>ENTRY</small><b id="entryValue">—</b></div>
+<div class="level"><small>STOP LOSS</small><b id="slValue">—</b></div>
+<div class="level"><small>TAKE PROFIT 1</small><b id="tp1Value">—</b></div>
+<div class="level"><small>TAKE PROFIT 2</small><b id="tp2Value">—</b></div>
+<div class="level"><small>TAKE PROFIT 3</small><b id="tp3Value">—</b></div>
+</div>
+<div class="field" style="margin-top:18px">
+<label>ANALYSIS TIMEFRAME</label>
+<select id="tfSelect">
+<option value="5min">5 minutes</option><option value="15min">15 minutes</option><option value="30min">30 minutes</option><option value="1h">1 hour</option><option value="2h">2 hours</option><option value="3h">3 hours</option><option value="4h">4 hours</option>
+</select>
+</div>
+<div class="status" id="marketStatus">Waiting for connection…</div>
+<div class="actions" style="margin-top:12px" id="telegramActions"><button class="btn secondary" id="sendTelegramBtn">Send signal to Telegram</button></div>
+<div class="status" id="telegramStatus"></div>
+</section>
+</div>
+
+<section class="panel section">
+<div class="headrow"><h2>TradingView Chart</h2><select class="control" id="chartTf" style="width:auto"><option value="5">5m</option><option value="15">15m</option><option value="30">30m</option><option value="60">1h</option><option value="120">2h</option><option value="180">3h</option><option value="240">4h</option></select></div>
+<div class="chartbox"><iframe id="tvChart" title="TradingView chart" loading="lazy"></iframe></div>
+</section>
+
+<section class="panel section" id="historySection">
+<div class="headrow"><div><h2>Signal History</h2><div class="muted small">Track signal outcomes and take-profit alerts</div></div><button class="btn secondary mini" id="historyRefreshBtn">↻ Refresh</button></div>
+<div class="history-tools" id="historyAdminTools">
+<label class="small"><input type="checkbox" class="history-select" id="selectAllSignals"> Select All</label>
+<button class="btn danger mini" id="deleteSelectedBtn" disabled>Delete Selected (0)</button>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th id="historySelectHeading">Select</th><th>Market</th><th>Side</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th><th>Status</th><th>Created</th></tr></thead>
+<tbody id="historyTable"><tr><td colspan="10" class="muted">Loading signal history…</td></tr></tbody>
+</table>
+</div>
+<div class="status" id="historyStatus"></div>
+</section>
+
+<section id="adminSection" class="panel section hide">
+<div class="headrow"><div><h2>User Management</h2><div class="muted small">Create and manage member accounts</div></div><span class="tag">ADMIN</span></div>
+<form id="createUserForm" class="formrow">
+<div class="field"><label>USERNAME</label><div class="inputtools"><input id="newUsername" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.-]+" placeholder="New username"><button class="btn secondary mini" type="button" id="copyNewUsername">Copy</button></div></div>
+<div class="field"><label>PASSWORD (10+)</label><div class="inputtools"><input id="newPassword" required minlength="10" type="password" placeholder="New password"><button class="btn secondary mini" type="button" id="toggleNewPassword">Show</button><button class="btn secondary mini" type="button" id="copyNewPassword">Copy</button></div></div>
+<div class="field"><label>EXPIRES (OPTIONAL)</label><input id="newExpiry" type="date"></div>
+<button class="btn" type="submit" id="createUserBtn">Create user</button>
+</form>
+<div class="status" id="adminStatus"></div>
+<div id="createdCredentials" class="credentialbox hide" aria-live="polite"></div>
+<div class="tablewrap" style="margin-top:14px">
+<table><thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Expiry</th><th>Actions</th></tr></thead><tbody id="usersTable"><tr><td colspan="5" class="muted">Loading users…</td></tr></tbody></table>
+</div>
+</section>
+
+<section class="panel section">
+<div class="headrow"><h2>Connection Settings</h2><span class="pill">WORKER API</span></div>
+<div class="field"><label>WORKER URL</label><input id="workerUrl" value="https://yukk-forex-bot.darayuthhvom.workers.dev" spellcheck="false"></div>
+<div class="actions"><button class="btn secondary" id="saveWorkerBtn">Save settings</button><span class="status" id="connectionStatus">Connected after sign in.</span></div>
+</section>
+</main>
+<p class="foot">YUKK FOREX SIGNAL · Trading involves risk. Signals are informational, not financial advice.</p>
+</div>
+
+<script>
+'use strict';
+const DEFAULT_WORKER='https://yukk-forex-bot.darayuthhvom.workers.dev';
+const TOKEN_KEY='yukk_auth_token';
+const $=id=>document.getElementById(id);
+let token=localStorage.getItem(TOKEN_KEY)||'';
+let currentUser=null,activeSymbol='XAUUSD',marketData={},latestAnalysis=null,refreshHandle=null;
+let historyRows=[];
+
+const workerBase=()=>($('workerUrl').value.trim()||DEFAULT_WORKER).replace(/\/+$/,'');
+const authHeaders=()=>token?{Authorization:'Bearer '+token}:{};
+const number=(v,d=3)=>v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+
+function message(id,t,k=''){
+ const e=$(id);e.textContent=t;e.className='status '+k;
+}
+function showLogin(t=''){
+ $('dashboardView').classList.add('hide');$('loginView').classList.remove('hide');
+ $('topState').textContent='● SECURE ACCESS';$('loginError').textContent=t;$('loginButton').disabled=false;
+}
+function showDashboard(u){
+ currentUser=u;
+ $('loginView').classList.add('hide');$('dashboardView').classList.remove('hide');
+ $('welcomeUser').textContent='Signed in as '+u.username+' · '+String(u.role||'user').toUpperCase();
+ $('topState').textContent='● ONLINE';
+ $('adminSection').classList.toggle('hide',u.role!=='admin');
+ $('telegramActions').classList.toggle('hide',u.role!=='admin');
+ $('historyAdminTools').classList.toggle('hide',u.role!=='admin');
+ $('historySelectHeading').textContent=u.role==='admin'?'Select':'';
+}
+async function request(path,options={}){
+ const headers={'Content-Type':'application/json',...authHeaders(),...(options.headers||{})};
+ let r;
+ try{r=await fetch(workerBase()+path,{...options,headers})}
+ catch(e){throw new Error('Cannot connect to Worker. Check your internet or Worker URL.')}
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401&&path!='/api/auth/login'){clearSession();throw new Error(d.error||'Session expired. Please sign in again.')}
+ if(!r.ok||d.error)throw new Error(d.error||'Request failed (HTTP '+r.status+')');
+ return d;
+}
+function clearSession(){
+ token='';localStorage.removeItem(TOKEN_KEY);
+ if(refreshHandle)clearInterval(refreshHandle);
+ refreshHandle=null;currentUser=null;showLogin('Please sign in to continue.');
+}
+async function login(e){
+ e.preventDefault();
+ const username=$('loginUsername').value.trim(),password=$('loginPassword').value;
+ if(!username||!password){$('loginError').textContent='Please enter username and password.';return}
+ $('loginButton').disabled=true;$('loginError').textContent='Checking account…';
+ try{
+  const d=await request('/api/auth/login',{method:'POST',body:JSON.stringify({username,password})});
+  if(!d.success||!d.token||!d.user)throw new Error('Login response incomplete.');
+  token=d.token;localStorage.setItem(TOKEN_KEY,token);$('loginPassword').value='';
+  showDashboard(d.user);await bootDashboard();
+ }catch(e){$('loginError').textContent=e.message;$('loginButton').disabled=false}
+}
+async function verifyLogin(){
+ $('workerUrl').value=localStorage.getItem('yukk_worker_url')||DEFAULT_WORKER;
+ if(!token){showLogin();return}
+ try{const d=await request('/api/auth/me');showDashboard(d.user);await bootDashboard()}
+ catch(e){showLogin(e.message)}
+}
+async function logout(){
+ try{if(token)await request('/api/auth/logout',{method:'POST',body:'{}'})}catch(e){}
+ clearSession();
+}
+function chartSymbol(){
+ return({XAUUSD:'OANDA:XAUUSD',BTCUSD:'BINANCE:BTCUSDT',NAS100:'NASDAQ:NDX'})[activeSymbol];
+}
+function updateChart(){
+ const u='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(chartSymbol())+'&interval='+$('chartTf').value+'&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=07110e&theme=dark&style=1&timezone=Asia%2FPhnom_Penh&withdateranges=1&hideideas=1';
+ $('tvChart').src=u;
+}
+function analysisFrom(d){
+ const a=d.analysis||{},c=d.candles||[],last=c[c.length-1]||{},side=a.side||'WAIT';
+ return{
+  side,entry:a.entry??last.close??null,sl:a.sl??null,tp1:a.tp1??null,tp2:a.tp2??null,tp3:a.tp3??null,
+  rsi:a.rsi??null,bullish:a.bullish??0,bearish:a.bearish??0,
+  score:a.score??(side==='WAIT'?0:Math.round(Math.max(a.bullish||0,a.bearish||0)/5*100)),
+  candles:c,reason:a.reason||(side==='WAIT'?'No high-confidence setup yet':side+' conditions aligned')
+ };
+}
+function renderMarket(){
+ const names={XAUUSD:'Gold / US Dollar',BTCUSD:'Bitcoin / US Dollar',NAS100:'Nasdaq 100'};
+ document.querySelectorAll('[data-symbol]').forEach(b=>{
+  const s=b.dataset.symbol,d=marketData[s],last=d?.candles?.at(-1),p=last?.close;
+  b.classList.toggle('active',s===activeSymbol);
+  b.innerHTML='<b>'+s+' · '+names[s]+'</b><span class="price">'+(p!=null?number(p,s==='BTCUSD'?2:3):'—')+'</span><span class="small muted">'+(d?.error||(d?.candles?.length?'● Data loaded':'○ Waiting'))+'</span>';
+ });
+ const d=marketData[activeSymbol];
+ $('activeSymbol').textContent=activeSymbol+' · '+names[activeSymbol];
+ $('timeframeLabel').textContent=$('tfSelect').selectedOptions[0].text.toUpperCase();
+ if(!d||d.error){
+  latestAnalysis=null;$('signalSide').textContent='WAIT';$('signalSide').className='signal wait';
+  $('signalReason').textContent=d?.error||'Waiting for market data';
+  $('scoreText').textContent='—';$('scoreBar').style.width='0';
+  $('rsiValue').textContent='—';$('bullValue').textContent='—';$('bearValue').textContent='—';
+  $('signalChecks').textContent='No market data returned.';
+  ['entryValue','slValue','tp1Value','tp2Value','tp3Value'].forEach(i=>$(i).textContent='—');
+  return;
+ }
+ const a=analysisFrom(d);latestAnalysis=a;
+ $('signalSide').textContent=a.side;
+ $('signalSide').className='signal '+(a.side==='BUY'?'buy':a.side==='SELL'?'sell':'wait');
+ $('signalReason').textContent=a.reason;
+ $('scoreText').textContent=a.score+'%';$('scoreBar').style.width=a.score+'%';
+ $('rsiValue').textContent=a.rsi==null?'—':number(a.rsi,1);
+ $('bullValue').textContent=a.bullish;$('bearValue').textContent=a.bearish;
+ $('signalChecks').textContent=a.side==='WAIT'?'No confirmed setup. Wait for the next scan.':'Technical confluence: '+a.side;
+ $('entryValue').textContent=number(a.entry);$('slValue').textContent=number(a.sl);
+ $('tp1Value').textContent=number(a.tp1);$('tp2Value').textContent=number(a.tp2);
+ $('tp3Value').textContent=number(a.tp3);
+}
+async function loadSymbol(s){
+ return await request('/api/market?symbol='+encodeURIComponent(s)+'&interval='+encodeURIComponent($('tfSelect').value));
+}
+async function refreshMarkets(){
+ message('marketStatus','Updating market data…');
+ const syms=['XAUUSD','BTCUSD','NAS100'],res=await Promise.allSettled(syms.map(loadSymbol));
+ res.forEach((r,i)=>marketData[syms[i]]=r.status==='fulfilled'?r.value:{error:r.reason.message,candles:[]});
+ renderMarket();
+ const n=res.filter(x=>x.status==='fulfilled').length;
+ message('marketStatus',n===3?'All three market feeds connected.':n+' of 3 market feeds connected.',n?'good':'bad');
+ message('connectionStatus',n?'Worker API responding.':'Worker API not returning market data.',n?'good':'bad');
+}
+async function bootDashboard(){
+ if(refreshHandle)clearInterval(refreshHandle);
+ updateChart();
+ await refreshMarkets();
+ await loadHistory();
+ if(currentUser?.role==='admin')await loadUsers();
+ refreshHandle=setInterval(()=>{
+  if(token){
+   refreshMarkets().catch(e=>message('marketStatus',e.message,'bad'));
+   loadHistory().catch(e=>message('historyStatus',e.message,'bad'));
+  }
+ },60000);
+}
+async function sendTelegram(){
+ if(currentUser?.role!=='admin'){message('telegramStatus','Admin access required.','bad');return}
+ if(!latestAnalysis||!['BUY','SELL'].includes(latestAnalysis.side)){message('telegramStatus','There is no BUY/SELL setup to send.');return}
+ const b=$('sendTelegramBtn');b.disabled=true;message('telegramStatus','Sending to Telegram…');
+ try{
+  await request('/api/telegram',{method:'POST',body:JSON.stringify({
+   symbol:activeSymbol,side:latestAnalysis.side,timeframe:$('tfSelect').value,
+   entry:latestAnalysis.entry,sl:latestAnalysis.sl,tp1:latestAnalysis.tp1,
+   tp2:latestAnalysis.tp2,tp3:latestAnalysis.tp3,score:latestAnalysis.score
+  })});
+  message('telegramStatus','Signal sent to Telegram.','good');
+ }catch(e){message('telegramStatus',e.message,'bad')}
+ finally{b.disabled=false}
+}
+function escapeHtml(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function displayDate(v){
+ if(!v)return '—';
+ let s=String(v);
+ if(!s.endsWith('Z')&&!s.includes('+'))s=s.replace(' ','T')+'Z';
+ const d=new Date(s);
+ return Number.isNaN(d.getTime())?escapeHtml(v):d.toLocaleString('en-GB',{timeZone:'Asia/Phnom_Penh'});
+}
+function statusClass(s){
+ if(s==='SL_HIT')return 'sl';
+ if(s==='ACTIVE')return 'active';
+ return 'tp';
+}
+function statusLabel(s){
+ return ({ACTIVE:'ACTIVE',TP1_HIT:'TP1 HIT',TP2_HIT:'TP2 HIT',TP3_HIT:'TP3 HIT',SL_HIT:'SL HIT'})[s]||s||'UNKNOWN';
+}
+async function loadHistory(){
+ try{
+  const d=await request('/api/signals/history');
+  historyRows=d.signals||[];
+  renderHistory();
+  message('historyStatus',historyRows.length+' signals loaded.','good');
+ }catch(e){
+  $('historyTable').innerHTML='<tr><td colspan="10">'+escapeHtml(e.message)+'</td></tr>';
+  message('historyStatus',e.message,'bad');
+ }
+}
+function renderHistory(){
+ const admin=currentUser?.role==='admin';
+ $('historySelectHeading').textContent=admin?'Select':'';
+ if(!historyRows.length){
+  $('historyTable').innerHTML='<tr><td colspan="10" class="muted">No signal history yet.</td></tr>';
+  updateSelectedCount();return;
+ }
+ $('historyTable').innerHTML=historyRows.map(s=>{
+  const id=Number(s.id);
+  return '<tr>'+
+   '<td>'+(admin?'<input class="history-select signal-check" type="checkbox" value="'+id+'">':'')+'</td>'+
+   '<td><b>'+escapeHtml(s.symbol)+'</b></td>'+
+   '<td class="'+(s.side==='BUY'?'good':'bad')+'">'+escapeHtml(s.side)+'</td>'+
+   '<td>'+number(s.entry)+'</td><td>'+number(s.sl)+'</td>'+
+   '<td>'+number(s.tp1)+'</td><td>'+number(s.tp2)+'</td><td>'+number(s.tp3)+'</td>'+
+   '<td><span class="history-status '+statusClass(s.status)+'">'+escapeHtml(statusLabel(s.status))+'</span></td>'+
+   '<td>'+displayDate(s.created_at)+'</td></tr>';
+ }).join('');
+ document.querySelectorAll('.signal-check').forEach(c=>c.addEventListener('change',updateSelectedCount));
+ $('selectAllSignals').checked=false;
+ updateSelectedCount();
+}
+function selectedSignalIds(){
+ return [...document.querySelectorAll('.signal-check:checked')].map(x=>Number(x.value)).filter(x=>Number.isSafeInteger(x)&&x>0);
+}
+function updateSelectedCount(){
+ const n=selectedSignalIds().length;
+ $('deleteSelectedBtn').textContent='Delete Selected ('+n+')';
+ $('deleteSelectedBtn').disabled=!n;
+ const all=[...document.querySelectorAll('.signal-check')];
+ $('selectAllSignals').checked=all.length>0&&all.every(x=>x.checked);
+}
+async function deleteSelectedSignals(){
+ if(currentUser?.role!=='admin')return;
+ const ids=selectedSignalIds();
+ if(!ids.length)return;
+ if(!confirm('Delete '+ids.length+' selected signal(s) and their logs permanently?'))return;
+ const b=$('deleteSelectedBtn');b.disabled=true;
+ message('historyStatus','Deleting selected signals…');
+ try{
+  await request('/api/admin/signals',{method:'DELETE',body:JSON.stringify({ids})});
+  message('historyStatus','Selected signals deleted.','good');
+  await loadHistory();
+ }catch(e){message('historyStatus',e.message,'bad')}
+ finally{updateSelectedCount()}
+}
+async function loadUsers(){
+ try{
+  const d=await request('/api/admin/users'),users=d.users||[];
+  $('usersTable').innerHTML=users.length?users.map(u=>
+   '<tr><td><b>'+escapeHtml(u.username)+'</b></td><td>'+escapeHtml(u.role)+'</td>'+
+   '<td><span class="tag '+(u.status==='active'?'':'bad')+'">'+escapeHtml(u.status)+'</span></td>'+
+   '<td>'+escapeHtml(u.expires_at||u.expiresAt||'Never')+'</td>'+
+   '<td><div class="actions"><button class="btn secondary" data-toggle="'+u.id+'" data-status="'+(u.status==='active'?'disabled':'active')+'">'+(u.status==='active'?'Disable':'Enable')+'</button><button class="btn danger" data-delete="'+u.id+'">Delete</button></div></td></tr>'
+  ).join(''):'<tr><td colspan="5">No users created yet.</td></tr>';
+  document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>changeUser(b.dataset.toggle,{status:b.dataset.status}));
+  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteUser(b.dataset.delete));
+ }catch(e){$('usersTable').innerHTML='<tr><td colspan="5">'+escapeHtml(e.message)+'</td></tr>'}
+}
+async function copyText(v){
+ if(!v){message('adminStatus','Nothing to copy.','bad');return}
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(v);
+  else{
+   const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();
+   const ok=document.execCommand('copy');t.remove();if(!ok)throw Error();
+  }
+  message('adminStatus','Copied to clipboard.','good');
+ }catch(e){message('adminStatus','Copy failed. Select and copy manually.','bad')}
+}
+function showCreatedCredentials(u,p){
+ const box=$('createdCredentials');box.dataset.visible='false';
+ box.innerHTML='<div class="headrow"><b>New account credentials</b><button type="button" class="btn secondary mini" id="hideCredentials">Hide</button></div>'+
+ '<div class="credentialline"><b>Username</b><code>'+escapeHtml(u)+'</code><button type="button" class="btn secondary mini" id="copyCreatedUsername">Copy</button></div>'+
+ '<div class="credentialline"><b>Password</b><code id="createdPasswordValue">••••••••••</code><div class="actions"><button type="button" class="btn secondary mini" id="toggleCreatedPassword">Show</button><button type="button" class="btn secondary mini" id="copyCreatedPassword">Copy</button></div></div>'+
+ '<div class="small muted">Save these credentials securely. The password cannot be retrieved later.</div>';
+ box.classList.remove('hide');
+ $('copyCreatedUsername').onclick=()=>copyText(u);
+ $('copyCreatedPassword').onclick=()=>copyText(p);
+ $('toggleCreatedPassword').onclick=()=>{
+  const v=box.dataset.visible!=='true';box.dataset.visible=String(v);
+  $('createdPasswordValue').textContent=v?p:'••••••••••';
+  $('toggleCreatedPassword').textContent=v?'Hide':'Show';
+ };
+ $('hideCredentials').onclick=()=>{box.classList.add('hide');box.innerHTML=''};
+}
+async function createUser(e){
+ e.preventDefault();
+ const b=$('createUserBtn'),u=$('newUsername').value.trim(),p=$('newPassword').value,ex=$('newExpiry').value;
+ b.disabled=true;message('adminStatus','Creating user…');
+ try{
+  await request('/api/admin/users',{method:'POST',body:JSON.stringify({username:u,password:p,expiresAt:ex?ex+'T23:59:59.000Z':null})});
+  $('createUserForm').reset();showCreatedCredentials(u,p);
+  message('adminStatus','User created. Copy and save credentials now.','good');await loadUsers();
+ }catch(e){message('adminStatus',e.message,'bad')}
+ finally{b.disabled=false}
+}
+async function changeUser(id,b){
+ try{await request('/api/admin/users/'+id,{method:'PATCH',body:JSON.stringify(b)});message('adminStatus','User updated.','good');await loadUsers()}
+ catch(e){message('adminStatus',e.message,'bad')}
+}
+async function deleteUser(id){
+ if(!confirm('Delete this user account permanently?'))return;
+ try{await request('/api/admin/users/'+id,{method:'DELETE'});message('adminStatus','User deleted.','good');await loadUsers()}
+ catch(e){message('adminStatus',e.message,'bad')}
+}
+
+$('loginForm').addEventListener('submit',login);
+$('logoutBtn').addEventListener('click',logout);
+$('refreshBtn').addEventListener('click',()=>refreshMarkets().catch(e=>message('marketStatus',e.message,'bad')));
+$('sendTelegramBtn').addEventListener('click',sendTelegram);
+$('createUserForm').addEventListener('submit',createUser);
+$('historyRefreshBtn').addEventListener('click',loadHistory);
+$('deleteSelectedBtn').addEventListener('click',deleteSelectedSignals);
+$('selectAllSignals').addEventListener('change',e=>{
+ document.querySelectorAll('.signal-check').forEach(c=>c.checked=e.target.checked);
+ updateSelectedCount();
+});
+$('toggleNewPassword').addEventListener('click',()=>{
+ const p=$('newPassword');p.type=p.type==='password'?'text':'password';
+ $('toggleNewPassword').textContent=p.type==='password'?'Show':'Hide';
+});
+$('copyNewUsername').addEventListener('click',()=>copyText($('newUsername').value.trim()));
+$('copyNewPassword').addEventListener('click',()=>copyText($('newPassword').value));
+$('saveWorkerBtn').addEventListener('click',()=>{
+ localStorage.setItem('yukk_worker_url',workerBase());message('connectionStatus','Worker URL saved.','good');
+});
+$('chartTf').addEventListener('change',updateChart);
+$('tfSelect').addEventListener('change',()=>refreshMarkets().catch(e=>message('marketStatus',e.message,'bad')));
+document.querySelectorAll('[data-symbol]').forEach(b=>b.addEventListener('click',()=>{
+ activeSymbol=b.dataset.symbol;renderMarket();updateChart();
+}));
+verifyLogin();
+</script>
+</body>
+</html>
