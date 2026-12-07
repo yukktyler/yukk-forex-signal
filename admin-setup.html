@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07110e">
+<title>YUKK FOREX SIGNAL - Create Admin</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:24px 16px;
+ display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at top,#123629,#07110e 55%,#050908);
+ font-family:Arial,sans-serif;color:#eef8f1
+}
+.card{
+ width:100%;max-width:430px;background:#0d1b15;
+ border:1px solid #244333;border-radius:20px;
+ padding:26px;box-shadow:0 20px 70px #0008
+}
+.logo{text-align:center;color:#74d99b;font-weight:800;letter-spacing:2px}
+h1{text-align:center;font-size:24px;margin:12px 0 6px}
+.sub{text-align:center;color:#9bb5a5;font-size:13px;margin-bottom:24px}
+label{display:block;font-size:13px;color:#c7d8cd;margin:15px 0 7px}
+input{
+ width:100%;padding:14px;border-radius:11px;
+ border:1px solid #315440;background:#07110d;
+ color:white;font-size:15px;outline:none
+}
+input:focus{border-color:#52d58b}
+.password-wrap{display:flex;gap:8px}
+.password-wrap input{min-width:0}
+.show{
+ border:1px solid #315440;border-radius:10px;
+ background:#14271d;color:#ccebd7;padding:0 12px
+}
+.submit{
+ width:100%;margin-top:22px;padding:15px;
+ border:0;border-radius:11px;
+ background:linear-gradient(90deg,#20b66b,#62df91);
+ color:#04150b;font-size:16px;font-weight:800
+}
+button:disabled{opacity:.55}
+#status{display:none;margin-top:16px;padding:13px;border-radius:10px;font-size:13px;line-height:1.6}
+#status.ok{display:block;background:#123b27;color:#a9f2c3}
+#status.err{display:block;background:#3b1919;color:#ffbaba}
+.note{font-size:12px;color:#90a99a;line-height:1.7;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="logo">YUKK FOREX SIGNAL</div>
+ <h1>បង្កើត Admin</h1>
+ <p class="sub">Create Administrator Account</p>
+
+ <form id="form">
+  <label>Admin Setup Key</label>
+  <input id="setupKey" type="password" required placeholder="បញ្ចូល Setup Key">
+
+  <label>Username</label>
+  <input id="username" type="text" minlength="3" maxlength="32"
+   pattern="[A-Za-z0-9_.-]+" required placeholder="បញ្ចូល Username">
+
+  <label>Password (យ៉ាងតិច 10 តួ)</label>
+  <div class="password-wrap">
+   <input id="password" type="password" minlength="10" required placeholder="បញ្ចូល Password">
+   <button class="show" type="button" data-target="password">Show</button>
+  </div>
+
+  <label>Confirm Password</label>
+  <div class="password-wrap">
+   <input id="confirm" type="password" minlength="10" required placeholder="បញ្ចូល Password ម្តងទៀត">
+   <button class="show" type="button" data-target="confirm">Show</button>
+  </div>
+
+  <button class="submit" id="submit" type="submit">CREATE ADMIN</button>
+  <div id="status" role="status"></div>
+ </form>
+
+ <p class="note">
+ សូមរក្សា Setup Key និង Password ជាសម្ងាត់។
+ បន្ទាប់ពីបង្កើត Admin បានម្តងហើយ មិនអាចបង្កើត Admin ដំបូងម្ដងទៀតបានទេ។
+ </p>
+</main>
+
+<script>
+const API="https://yukk-forex-bot.darayuthhvom.workers.dev";
+const form=document.getElementById("form");
+const statusBox=document.getElementById("status");
+const submit=document.getElementById("submit");
+
+document.querySelectorAll(".show").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const input=document.getElementById(button.dataset.target);
+  input.type=input.type==="password"?"text":"password";
+  button.textContent=input.type==="password"?"Show":"Hide";
+ });
+});
+
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+ statusBox.className="";
+ statusBox.style.display="none";
+
+ const setupKey=document.getElementById("setupKey").value.trim();
+ const username=document.getElementById("username").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
+ const confirm=document.getElementById("confirm").value;
+
+ if(password.length<10){
+  return show("Password ត្រូវមានយ៉ាងតិច 10 តួ។",false);
+ }
+ if(password!==confirm){
+  return show("Password និង Confirm Password មិនដូចគ្នាទេ។",false);
+ }
+
+ submit.disabled=true;
+ submit.textContent="កំពុងបង្កើត...";
+
+ try{
+  const response=await fetch(API+"/api/auth/bootstrap",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({setupKey,username,password})
+  });
+
+  const result=await response.json().catch(()=>({}));
+
+  if(!response.ok||!result.success){
+   throw new Error(result.error||"មិនអាចបង្កើត Admin បានទេ។");
+  }
+
+  show("ជោគជ័យ! Admin Account ត្រូវបានបង្កើតរួចហើយ។",true);
+  form.reset();
+
+ }catch(error){
+  show(error.message||"មានបញ្ហាក្នុងការតភ្ជាប់ Worker។",false);
+ }finally{
+  submit.disabled=false;
+  submit.textContent="CREATE ADMIN";
+ }
+});
+
+function show(message,success){
+ statusBox.textContent=message;
+ statusBox.className=success?"ok":"err";
+ statusBox.style.display="block";
+}
+</script>
+</body>
+</html>
