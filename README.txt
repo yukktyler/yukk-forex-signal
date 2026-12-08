@@ -101,3 +101,11 @@ VERSION 2.8.0 - LIVE CANDLE CHART
 - The chart shows LIVE TICK STREAM or cached/waiting status; actual real-time availability depends on the configured provider feeds and account plan.
 - Twelve Data history remains cached by the Worker; chart history refresh is limited to every five minutes while the dashboard is visible.
 - Chart library is loaded from the Lightweight Charts CDN and therefore requires internet access.
+
+
+VERSION 2.8.1 - SIGNAL CLARITY & MTF FIX
+- Analysis UI separates directional BUY/SELL bias from qualified BUY/SELL signals.
+- A setup below the 75-point threshold, blocked by risk filters, or with higher-timeframe conflict displays WAIT.
+- Entry/SL/TP values are explicitly labelled reference levels while WAIT; they are not an entry instruction.
+- Multi-timeframe 15m/30m/1h context is now calculated for every selected analysis timeframe using the shared 5m candle cache.
+- Existing 10-minute market cache is retained to limit Twelve Data usage.
