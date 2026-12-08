@@ -133,11 +133,17 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
 }
 
 </style>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#080808">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.1.0</span></div></div>
+    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.2.0</span></div></div>
     <div id="userBox" class="row hidden"><span id="who" class="muted"></span><span id="membershipStatus" class="pill gold">Membership</span><button class="menuBtn" id="menuOpen" aria-label="Open menu">☰ Menu</button></div>
   </header>
 
@@ -563,9 +569,14 @@ async function runAnalysis() {
     const symbol=$("analysisSymbol").value,tf=$("analysisTF").value;
     const d=await api(`/api/market?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(tf)}`);
     const a=d.analysis;
-    $("analysisResult").innerHTML=`<div class="row between"><b>${a.symbol} · ${a.timeframe}</b><span class="pill ${a.side==="BUY"?"green":"red"}">${a.side||"WAIT"}</span></div>
-      <div class="stat">${money(a.price)}</div><p>Signal score: <b>${a.score}/100</b> · RSI: ${a.rsi.toFixed(1)}</p>
-      <div class="pricegrid"><div><small>ENTRY</small><b>${money(a.entry)}</b></div><div><small>SL</small><b>${money(a.sl)}</b></div><div><small>TP1</small><b>${money(a.tp1)}</b></div><div><small>TP2</small><b>${money(a.tp2)}</b></div><div><small>TP3</small><b>${money(a.tp3)}</b></div><div><small>ATR</small><b>${money(a.atr)}</b></div></div><p class="muted">${escapeHTML(a.reason)}</p>`;
+    const ai=a.ai||{}; const aiLabel=ai.status==="active"?`AI REVIEW ${ai.decision} · ${ai.confidence}/100`:ai.status==="not_configured"?"AI NOT CONFIGURED":"AI REVIEW UNAVAILABLE";
+    const displaySide=ai.status==="active"&&!a.aiApproved?"WAIT":(a.side||"WAIT");
+    const aiClass=ai.status==="active"&&a.aiApproved?"green":"gold";
+    const flags=[...(ai.confirmations||[]).map(x=>"✓ "+x),...(ai.riskFlags||[]).map(x=>"⚠ "+x)];
+    $("analysisResult").innerHTML=`<div class="row between"><b>${a.symbol} · ${a.timeframe}</b><span class="pill ${displaySide==="BUY"?"green":displaySide==="SELL"?"red":"gold"}">${displaySide}</span></div>
+      <div class="stat">${money(a.price)}</div><p>Hybrid score: <b>${a.score}/100</b> · RSI: ${a.rsi.toFixed(1)}</p>
+      <p><span class="pill ${aiClass}">${escapeHTML(aiLabel)}</span> ${a.aiApproved?'<span class="pill green">AI CONFIRMED</span>':ai.status==="active"?'<span class="pill red">NO TRADE</span>':''}</p>
+      <div class="pricegrid"><div><small>ENTRY</small><b>${money(a.entry)}</b></div><div><small>SL</small><b>${money(a.sl)}</b></div><div><small>TP1</small><b>${money(a.tp1)}</b></div><div><small>TP2</small><b>${money(a.tp2)}</b></div><div><small>TP3</small><b>${money(a.tp3)}</b></div><div><small>ATR</small><b>${money(a.atr)}</b></div></div><p class="muted">${escapeHTML(a.reason)}</p><p class="muted">${flags.map(escapeHTML).join(" · ")}</p><small class="muted">AI confidence is a heuristic review score, not a win probability. ${ai.status==="not_configured"?"Configure OPENAI_API_KEY in Cloudflare to activate AI.":""}</small>`;
   }catch(e){$("analysisResult").textContent=e.message;}
 }
 $("loginBtn").addEventListener("click",login);
@@ -603,7 +614,7 @@ async function checkAPI(){
     const r=await fetch(API+"/health",{cache:"no-store"});const d=await r.json();
     if(!r.ok||!d.ok)throw new Error(d.error||`HTTP ${r.status}`);
     dot.className="apiDot online";label.textContent="API Online";if(badge){badge.className="pill green";badge.textContent="ONLINE";}
-    if(details)details.innerHTML=`<b>Connected successfully</b><br>Worker: ${escapeHTML(d.name||"YUKK FOREX SIGNAL")}<br>Database: ${d.database?"Connected":"Not connected"}<br>Market API key: ${d.marketAPI?"Configured":"Missing"}<br>Telegram: ${d.telegram?"Configured":"Missing"}<br>Admin recovery: ${d.adminRecovery?"Configured":"Missing"}`;
+    if(details)details.innerHTML=`<b>Connected successfully</b><br>Worker: ${escapeHTML(d.name||"YUKK FOREX SIGNAL")}<br>Database: ${d.database?"Connected":"Not connected"}<br>Market API key: ${d.marketAPI?"Configured":"Missing"}<br>Telegram: ${d.telegram?"Configured":"Missing"}<br>AI Engine: ${d.ai?"OpenAI connected ("+escapeHTML(d.aiModel||"model")+")":"Not configured — technical-only mode"}<br>Admin recovery: ${d.adminRecovery?"Configured":"Missing"}`;
   }catch(e){dot.className="apiDot offline";label.textContent="API Offline";if(badge){badge.className="pill red";badge.textContent="OFFLINE";}if(details)details.textContent="Cannot connect to Worker API: "+e.message;}
 }
 $("refreshBtn").addEventListener("click",()=>{loadDashboard();loadLivePrices();loadMarketChart();});
@@ -739,5 +750,10 @@ restoreSession();
 @media(max-width:700px){#tab-history .historyCards{grid-template-columns:minmax(0,1fr)!important;gap:9px}#tab-history .historySelect{font-size:9px;margin-bottom:3px}#tab-history .historyActions button{padding:4px 5px!important;font-size:8px!important;min-height:24px!important}}
 </style>
 
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
 </body>
 </html>
