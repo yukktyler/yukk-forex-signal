@@ -575,9 +575,24 @@ async function runAnalysis() {
     const flags=[...(ai.confirmations||[]).map(x=>"✓ "+x),...(ai.riskFlags||[]).map(x=>"⚠ "+x)];
     const mtf=a.mtf||{}; const mtfText=`15m ${mtf.m15?.bias||"N/A"} · 30m ${mtf.m30?.bias||"N/A"} · 1h ${mtf.h1?.bias||"N/A"}`;
     const checks=(a.checks||[]).map(x=>`<div class="row between" style="gap:8px;font-size:12px"><span>${escapeHTML(x.name)} <span class="muted">${escapeHTML(x.detail||"")}</span></span><b>${x.points}/${x.max}</b></div>`).join("");
+    const smc=a.ictSmc||{}; const liq=smc.liquidity||{}; const dr=smc.dealingRange||{};
+    const ictRows=[
+      ["Market Structure",smc.marketStructure||"N/A"],
+      ["MSS",smc.mss||"N/A"],
+      ["Buy-side Liquidity",liq.buySide||"N/A"],
+      ["Sell-side Liquidity",liq.sellSide||"N/A"],
+      ["Equal Highs / Lows",`${liq.equalHighs?"EQH":"No EQH"} · ${liq.equalLows?"EQL":"No EQL"}`],
+      ["Premium / Discount",dr.location||"N/A"],
+      ["Displacement",smc.displacement?"Confirmed candidate":"Not confirmed"],
+      ["Order Block",smc.orderBlock?.quality||"Not found"],
+      ["OTE",smc.ote?(smc.ote.inZone?"Inside 62–79% zone":"Outside 62–79% zone"):"Unavailable"],
+      ["PD Alignment",smc.premiumDiscountAlignment?"Aligned":"Not aligned"]
+    ].map(([k,v])=>`<div class="row between" style="gap:8px;font-size:12px"><span>${escapeHTML(k)}</span><b>${escapeHTML(String(v))}</b></div>`).join("");
+    const fvgText=smc.fvg?`${smc.fvg.direction} · ${money(smc.fvg.low)} – ${money(smc.fvg.high)}`:"No active 3-candle FVG";
     $("analysisResult").innerHTML=`<div class="row between"><b>${a.symbol} · ${a.timeframe}</b><span class="pill ${displaySide==="BUY"?"green":displaySide==="SELL"?"red":"gold"}">${displaySide}</span></div>
       <div class="stat">${money(a.price)}</div><p>Hybrid score: <b>${a.score}/100</b> · RSI: ${a.rsi.toFixed(1)}</p>
       <p><b>Multi-timeframe:</b> ${escapeHTML(mtfText)}</p><div style="display:grid;gap:5px;margin:10px 0">${checks}</div>
+      <div class="panel" style="padding:12px;margin:12px 0"><b>ICT + SMC Confluence</b><div style="display:grid;gap:7px;margin-top:10px">${ictRows}</div><p class="muted" style="font-size:12px;margin:9px 0 0">FVG: ${escapeHTML(fvgText)} · Range EQ: ${dr.equilibrium==null?"N/A":money(dr.equilibrium)}</p></div>
       <p><span class="pill ${aiClass}">${escapeHTML(aiLabel)}</span> ${a.aiApproved?'<span class="pill green">AI CONFIRMED</span>':ai.status==="active"?'<span class="pill red">NO TRADE</span>':''}</p>
       <div class="pricegrid"><div><small>ENTRY</small><b>${money(a.entry)}</b></div><div><small>SL</small><b>${money(a.sl)}</b></div><div><small>TP1</small><b>${money(a.tp1)}</b></div><div><small>TP2</small><b>${money(a.tp2)}</b></div><div><small>TP3</small><b>${money(a.tp3)}</b></div><div><small>ATR</small><b>${money(a.atr)}</b></div></div><p class="muted">${escapeHTML(a.reason)}</p><p class="muted">${flags.map(escapeHTML).join(" · ")}</p><small class="muted">AI confidence is a heuristic review score, not a win probability. ${ai.status==="disabled"?"AI is disabled by default to avoid API charges.":ai.status==="not_configured"?"Configure OPENAI_API_KEY and ENABLE_OPENAI_REVIEW=true in Cloudflare to activate AI.":""}</small>`;
   }catch(e){$("analysisResult").textContent=e.message;}

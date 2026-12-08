@@ -9,7 +9,7 @@ AUTO HYBRID AI ENGINE
 - Cloudflare scheduled() runs scanAll() automatically when the Worker Cron trigger fires.
 - The scan checks XAUUSD, BTCUSD and NAS100 independently using the existing market-data cache.
 - Technical analysis remains deterministic and API-credit-conscious: one cached 5-minute candle request per symbol, with 15m/30m/1h candles aggregated locally from that same feed (no extra Twelve Data requests).
-- Uses Wilder-smoothed RSI and ATR, confirmed pivot swings, HH/HL and LH/LL structure, BOS, liquidity sweep, 3-candle FVG, potential order-block zone, engulfing candle confirmation, EMA trend separation and multi-timeframe alignment.
+- Uses Wilder-smoothed RSI and ATR, confirmed pivot swings, HH/HL and LH/LL structure, BOS, liquidity sweep, 3-candle FVG, potential order-block zone, engulfing candle confirmation, EMA trend separation and multi-timeframe alignment. The Analysis tab also reports an ICT + SMC context layer: buy-side/sell-side liquidity and equal highs/lows, dealing-range premium/discount/equilibrium, displacement candidate, order-block quality label, directional MSS candidate only when opposite structure precedes the break, and an explicitly labelled OTE retracement-zone candidate. These are context diagnostics; they are not guaranteed institutional order-flow data and are not silently double-counted as extra score points.
 - Entry is based on the latest close; SL uses a valid nearby confirmed swing when available, otherwise 1.5 ATR. TP1/TP2/TP3 use 1R/2R/3R. Signal score is weighted to 100 and the automatic signal threshold is 75/100.
 - Any detected higher-timeframe directional conflict blocks automatic signal creation. 1h aggregation uses only the available 5m history, so it is a lightweight bias check, not a full deep-history 1h study.
 - OpenAI Responses API reviews the technical facts. AI can CONFIRM or VETO the technical direction; it cannot reverse the technical side or modify entry, SL, TP1, TP2 or TP3.
@@ -46,6 +46,12 @@ SECURITY / OPERATING NOTES
 - AI outputs are fallible. Verify signals and use independent risk controls. No trading outcome is guaranteed.
 - This package is not deployed automatically. Upload/deploy the files and verify Cron logs after deployment.
 
+
+ICT + SMC LIMITATIONS
+- ICT/SMC labels are OHLC-derived heuristics, not proof of institutional orders or actual stop placement. Liquidity pools, order blocks and displacement can be misclassified in fast markets.
+- The OTE zone is estimated from the latest confirmed swing high/low pair; it is a candidate zone, not a validated dealing leg.
+- MSS is only labelled when the break is opposite the recent HH/HL or LH/LL structure; otherwise it remains NOT_CONFIRMED.
+- ICT/SMC diagnostics are shown separately from the existing 0–100 score to avoid double-counting the same BOS, sweep, FVG and order-block evidence.
 
 ANALYSIS LIMITATIONS / NEXT IMPROVEMENTS
 - Twelve Data OHLC feed currently does not provide a reliable centralized economic-news calendar or exchange-wide order-book depth in this Worker. The engine does not claim to use either.
