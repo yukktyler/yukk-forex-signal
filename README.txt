@@ -111,10 +111,41 @@ VERSION 2.8.1 - SIGNAL CLARITY & MTF FIX
 - Existing 10-minute market cache is retained to limit Twelve Data usage.
 
 
-VERSION 2.8.2 - COMPACT UI + TRADINGVIEW CHART
+VERSION 2.10.0 - COMPACT UI + TRADINGVIEW CHART
 - Reduced page spacing, panel padding, typography and mobile layout sizing.
 - Replaced the custom Lightweight Charts candle renderer with TradingView's embedded chart widget.
 - Chart symbol mapping: XAUUSD=OANDA:XAUUSD, BTCUSD=BITSTAMP:BTCUSD, NAS100=CAPITALCOM:US100. TradingView symbol feed availability and real-time exchange access may vary.
 - Removed the YUKK Trade Center interface and its frontend simulator controls. Existing backend Demo API/data routes are left intact and are not displayed.
 - TradingView chart data is provided by TradingView, independently of the YUKK Twelve Data price feed used for dashboard prices and signal monitoring.
 - This is a UI/chart integration; it does not guarantee signal accuracy or profitable trades. Validate feed symbols and analysis on the deployed site before relying on signals.
+
+
+YUKK v2.11.0 PRO STRICT Phase 1 changes:
+- Added MACD, ADX/+DI/-DI and volume-qualified VWAP diagnostics. VWAP is explicitly unavailable when usable volume data is insufficient.
+- Added strict approval gates for sufficient candle history, confirmed market structure + BOS, multi-timeframe alignment, MACD/ADX direction and risk filters.
+- Signal threshold raised to 80/100. Failed strict gates cap the score below signal threshold and block signal creation.
+- Preserved existing login, membership, D1, Telegram, signal history, active monitoring, replacement, chart and settings code.
+- AI remains optional and disabled by default to avoid API costs.
+- Validation is code-level only; deploy and live-provider tests are still required.
+
+
+YUKK v2.11.0 PRO STRICT Phase 2:
+- Adds explicit continuation BOS vs CHoCH/MSS classification.
+- Adds direction-aware displacement validation.
+- Tightens order-block detection to opposing candles preceding confirmed BOS and rejects fully invalidated zones.
+- Labels FVG validity using a volatility-relative minimum size.
+- Adds mandatory ICT confluence gate: confirmed BOS + displacement + directional sweep, valid FVG, or nearby validated OB.
+- Adds premium/discount alignment as an explicit strict gate.
+- These rules intentionally reduce signal frequency; they are not a guarantee of profitable outcomes.
+
+
+YUKK FOREX SIGNAL v2.11.0 — PRO STRICT COMPLETE INTEGRATION
+- Consolidates the PRO STRICT scoring and ICT/SMC validation already present in v2.9/v2.10.
+- Adds an authenticated /api/market/backtest endpoint and Analysis-page Run Backtest control.
+- Backtest is walk-forward: each signal uses only candles available at that point, enters at the next candle open, and resolves same-candle SL/TP ambiguity conservatively in favor of SL.
+- Backtest uses the same cached market candles and does not request extra history; sample size is therefore limited by the configured provider output.
+- Results include trades, win rate, net R, profit factor and max drawdown. Small samples are explicitly warned.
+- Existing login, membership, admin, D1, Telegram alerts, signal lifecycle, Cron and TradingView chart are retained. Demo endpoints remain in the Worker but Demo Trade Center is not exposed as a main navigation tab.
+- AI review remains optional and disabled unless OPENAI_API_KEY and ENABLE_OPENAI_REVIEW=true are configured.
+- No broker live execution is enabled.
+- Validation performed locally: JavaScript syntax, synthetic walk-forward test, ZIP integrity. Not deployed or validated against live Cloudflare/D1/Twelve Data/TradingView/Telegram services.

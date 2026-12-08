@@ -145,7 +145,7 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.8.2</span></div></div>
+    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.11.0</span></div></div>
     <div id="userBox" class="row hidden"><span id="who" class="muted"></span><span id="membershipStatus" class="pill gold">Membership</span><button class="menuBtn" id="menuOpen" aria-label="Open menu">☰ Menu</button></div>
   </header>
 
@@ -218,9 +218,11 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
         <div class="row">
           <div style="flex:1;min-width:140px"><div class="field"><label>Symbol</label><select id="analysisSymbol"><option>XAUUSD</option><option>BTCUSD</option><option>NAS100</option></select></div></div>
           <div style="flex:1;min-width:140px"><div class="field"><label>Timeframe</label><select id="analysisTF"><option>5min</option><option>15min</option><option>30min</option><option>1h</option></select></div></div>
-          <button id="analyzeBtn">Analyze Market</button>
+          <div class="row" style="gap:6px;align-items:end"><button id="analyzeBtn">Analyze Market</button><button id="backtestBtn" class="secondary">Run Backtest</button></div>
         </div>
         <div id="analysisResult" class="notice">Choose a market and press Analyze Market.</div>
+        <div class="muted" style="font-size:11px;margin-top:7px">Walk-forward backtest currently uses cached 5-minute candles only; no extra market-data history request is made.</div>
+        <div id="backtestResult" class="notice hidden" style="margin-top:10px"></div>
       </div>
     </section>
 
@@ -488,7 +490,7 @@ async function runAnalysis() {
     const d=await api(`/api/market?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(tf)}`);
     const a=d.analysis;
     const ai=a.ai||{}; const aiLabel=ai.status==="active"?`AI REVIEW ${ai.decision} · ${ai.confidence}/100`:ai.status==="disabled"?"AI OFF · TECHNICAL MODE":ai.status==="not_configured"?"AI NOT CONFIGURED":"AI REVIEW UNAVAILABLE";
-    const qualified=!!a.side && Number(a.score)>=75 && !a.riskFilters?.blocked && Number(a.mtf?.conflicts||0)===0 && (ai.status!=="active" || !!a.aiApproved);
+    const qualified=!!a.side && Number(a.score)>=80 && !!a.strictGates?.passed && !a.riskFilters?.blocked && Number(a.mtf?.conflicts||0)===0 && (ai.status!=="active" || !!a.aiApproved);
     const displaySide=qualified?a.side:"WAIT";
     const biasSide=a.side||"NEUTRAL";
     const aiClass=ai.status==="active"&&a.aiApproved?"green":"gold";
@@ -510,15 +512,36 @@ async function runAnalysis() {
     ].map(([k,v])=>`<div class="row between" style="gap:8px;font-size:12px"><span>${escapeHTML(k)}</span><b>${escapeHTML(String(v))}</b></div>`).join("");
     const fvgText=smc.fvg?`${smc.fvg.direction} · ${money(smc.fvg.low)} – ${money(smc.fvg.high)}`:"No active 3-candle FVG";
     const levelLabel=qualified?"Signal levels":"Reference levels only · WAIT, no confirmed entry";
-    const qualificationReason=!a.side?"No clear technical direction":Number(a.score)<75?"Score below the 75-point signal threshold":a.riskFilters?.blocked?(a.riskFilters.message||"Risk filter blocked this setup"):Number(a.mtf?.conflicts||0)>0?"Higher-timeframe conflict":ai.status==="active"&&!a.aiApproved?"AI review did not confirm this setup":"Setup qualified";
+    const qualificationReason=!a.side?"No clear technical direction":Number(a.score)<80?"Score below the 80-point PRO STRICT threshold":a.riskFilters?.blocked?(a.riskFilters.message||"Risk filter blocked this setup"):Number(a.mtf?.conflicts||0)>0?"Higher-timeframe conflict":ai.status==="active"&&!a.aiApproved?"AI review did not confirm this setup":"Setup qualified";
     $("analysisResult").innerHTML=`<div class="row between"><b>${a.symbol} · ${a.timeframe}</b><span class="pill ${displaySide==="BUY"?"green":displaySide==="SELL"?"red":"gold"}">${displaySide==="WAIT"?"WAIT · "+biasSide+" BIAS":displaySide+" SIGNAL"}</span></div>
       <div class="stat">${money(a.price)}</div><p>Hybrid score: <b>${a.score}/100</b> · RSI: ${a.rsi.toFixed(1)}</p><p class="muted" style="font-size:12px">${escapeHTML(qualificationReason)}. BUY/SELL bias is not an entry signal.</p>
-      <p><b>Multi-timeframe:</b> ${escapeHTML(mtfText)}</p><div style="display:grid;gap:5px;margin:10px 0">${checks}</div>
+      <p><b>Multi-timeframe:</b> ${escapeHTML(mtfText)}</p><p><b>MACD:</b> ${a.macd?escapeHTML(a.macd.bias):"N/A"} · <b>ADX:</b> ${a.adx?Number(a.adx.adx).toFixed(1):"N/A"} · <b>VWAP:</b> ${a.vwap?.available?money(a.vwap.value):"Unavailable"}</p><p class="muted" style="font-size:12px">PRO STRICT gates: ${a.strictGates?.passed?"PASSED":"WAIT — "+(a.strictGates?.failed||[]).join(", ")}</p><div style="display:grid;gap:5px;margin:10px 0">${checks}</div>
       <div class="panel" style="padding:12px;margin:12px 0"><b>ICT + SMC Confluence</b><div style="display:grid;gap:7px;margin-top:10px">${ictRows}</div><p class="muted" style="font-size:12px;margin:9px 0 0">FVG: ${escapeHTML(fvgText)} · Range EQ: ${dr.equilibrium==null?"N/A":money(dr.equilibrium)}</p></div>
       <p><span class="pill ${aiClass}">${escapeHTML(aiLabel)}</span> ${a.aiApproved?'<span class="pill green">AI CONFIRMED</span>':ai.status==="active"?'<span class="pill red">NO TRADE</span>':''}</p>
       <p><b>${levelLabel}</b></p><div class="pricegrid"><div><small>ENTRY</small><b>${money(a.entry)}</b></div><div><small>SL</small><b>${money(a.sl)}</b></div><div><small>TP1</small><b>${money(a.tp1)}</b></div><div><small>TP2</small><b>${money(a.tp2)}</b></div><div><small>TP3</small><b>${money(a.tp3)}</b></div><div><small>ATR</small><b>${money(a.atr)}</b></div></div><p class="muted" style="font-size:12px">${escapeHTML(a.reason)}</p><p class="muted">${flags.map(escapeHTML).join(" · ")}</p><small class="muted">AI confidence is a heuristic review score, not a win probability. ${ai.status==="disabled"?"AI is disabled by default to avoid API charges.":ai.status==="not_configured"?"Configure OPENAI_API_KEY and ENABLE_OPENAI_REVIEW=true in Cloudflare to activate AI.":""}</small>`;
   }catch(e){$("analysisResult").textContent=e.message;}
 }
+
+async function runBacktest() {
+  const box=$('backtestResult'); box.classList.remove('hidden'); box.textContent='Running walk-forward backtest on cached historical candles...';
+  try {
+    const symbol=$('analysisSymbol').value, tf=$('analysisTF').value;
+    if(tf!=='5min'){box.textContent='Backtest currently supports 5min only. Select 5min to run a valid walk-forward test.';return;}
+    const d=await api(`/api/market/backtest?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(tf)}`);
+    const r=d.result;
+    if(!r.ok){box.textContent=r.reason||'Backtest unavailable';return;}
+    box.innerHTML=`<b>${escapeHTML(r.symbol)} · ${escapeHTML(r.timeframe)} · Historical Walk-forward</b>
+      <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px">
+      <div class="panel"><small>TRADES</small><div class="stat">${r.trades}</div></div>
+      <div class="panel"><small>WIN RATE</small><div class="stat">${r.winRate}%</div></div>
+      <div class="panel"><small>NET RESULT</small><div class="stat">${r.netR}R</div></div>
+      <div class="panel"><small>PROFIT FACTOR</small><div class="stat">${r.profitFactor==null?'∞':r.profitFactor}</div></div>
+      <div class="panel"><small>MAX DRAWDOWN</small><div class="stat">${r.maxDrawdownR}R</div></div>
+      <div class="panel"><small>HISTORICAL BARS</small><div class="stat">${r.bars}</div></div></div>
+      <p class="muted" style="font-size:12px">${escapeHTML(r.method)}. ${escapeHTML(r.sampleWarning)}. This is not a guarantee of future results; spread, slippage and provider candle limitations may affect results.</p>`;
+  } catch(e) { box.textContent=e.message||'Backtest failed'; }
+}
+$('backtestBtn').addEventListener('click',runBacktest);
 
 $("loginBtn").addEventListener("click",login);
 $("loginPass").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
