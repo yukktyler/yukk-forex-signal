@@ -1,4 +1,4 @@
-YUKK FOREX SIGNAL v2.3.0 — AUTO HYBRID AI + SMART SIGNAL REPLACEMENT
+YUKK FOREX SIGNAL v2.4.0 — AUTO HYBRID AI + SMART SIGNAL REPLACEMENT
 
 PACKAGE FILES
 - index.html: frontend, analysis UI and PWA install metadata
@@ -8,9 +8,12 @@ PACKAGE FILES
 AUTO HYBRID AI ENGINE
 - Cloudflare scheduled() runs scanAll() automatically when the Worker Cron trigger fires.
 - The scan checks XAUUSD, BTCUSD and NAS100 independently using the existing market-data cache.
-- Technical analysis remains deterministic: EMA 9/21/50, RSI, ATR, swing structure, BOS/liquidity sweep and FVG checks.
+- Technical analysis remains deterministic and API-credit-conscious: one cached 5-minute candle request per symbol, with 15m/30m/1h candles aggregated locally from that same feed (no extra Twelve Data requests).
+- Uses Wilder-smoothed RSI and ATR, confirmed pivot swings, HH/HL and LH/LL structure, BOS, liquidity sweep, 3-candle FVG, potential order-block zone, engulfing candle confirmation, EMA trend separation and multi-timeframe alignment.
+- Entry is based on the latest close; SL uses a valid nearby confirmed swing when available, otherwise 1.5 ATR. TP1/TP2/TP3 use 1R/2R/3R. Signal score is weighted to 100 and the automatic signal threshold is 75/100.
+- Any detected higher-timeframe directional conflict blocks automatic signal creation. 1h aggregation uses only the available 5m history, so it is a lightweight bias check, not a full deep-history 1h study.
 - OpenAI Responses API reviews the technical facts. AI can CONFIRM or VETO the technical direction; it cannot reverse the technical side or modify entry, SL, TP1, TP2 or TP3.
-- Weak/conflicting setups remain WAIT / NO TRADE. Signals require the technical score threshold and AI confirmation when OPENAI_API_KEY is configured.
+- Weak/conflicting setups remain WAIT / NO TRADE. Signals require the technical score threshold and AI confirmation only when both OPENAI_API_KEY and ENABLE_OPENAI_REVIEW=true are configured.
 - AI review cache key now includes each market's candle timestamp. Repeated scans of the same candle reuse the cached review; a new candle can receive a fresh review.
 - Existing Twelve Data 10-minute cache/polling cadence is unchanged; no extra Twelve Data polling is introduced.
 
@@ -24,19 +27,28 @@ AI SMART SIGNAL REPLACEMENT
 
 CLOUDFLARE SETUP
 1. Keep the existing D1 binding DB and all existing secrets/bindings.
-2. Add/keep the OpenAI API key as a Worker secret (never put it in index.html):
+2. AI review is OFF by default to avoid API charges. Technical analysis works without an AI key.
+3. Only if you choose to pay for optional OpenAI API reviews, add the key as a Worker secret (never put it in index.html):
    npx wrangler secret put OPENAI_API_KEY
-3. Optional model override:
+   Then add a Worker variable ENABLE_OPENAI_REVIEW=true. Without this explicit flag, no OpenAI API request is made.
+4. Optional model override:
    npx wrangler secret put OPENAI_MODEL
    Default model: gpt-6.2-astra
-4. Deploy the new worker.js to the existing Worker.
-5. Upload index.html, manifest.webmanifest, sw.js and icons/ to the same GitHub Pages folder.
-6. Confirm the existing Cron trigger is configured as */5 * * * * (every 5 minutes). The scheduled analysis will not run automatically without a Cron trigger.
-7. Keep the existing Twelve Data API key and Telegram secrets/bindings.
+5. Deploy the new worker.js to the existing Worker.
+6. Upload index.html, manifest.webmanifest, sw.js and icons/ to the same GitHub Pages folder.
+7. Confirm the existing Cron trigger is configured as */5 * * * * (every 5 minutes). The scheduled analysis will not run automatically without a Cron trigger.
+8. Keep the existing Twelve Data API key and Telegram secrets/bindings.
 
 SECURITY / OPERATING NOTES
-- OpenAI API billing is separate from ChatGPT subscription billing.
+- OpenAI API billing is separate from ChatGPT subscription billing. This build does not call OpenAI unless ENABLE_OPENAI_REVIEW=true and OPENAI_API_KEY are both present.
 - Do not share or paste API keys in chat or frontend code.
 - The AI receives numerical technical-analysis facts and must not invent live prices, news, volume or chart patterns.
 - AI outputs are fallible. Verify signals and use independent risk controls. No trading outcome is guaranteed.
 - This package is not deployed automatically. Upload/deploy the files and verify Cron logs after deployment.
+
+
+ANALYSIS LIMITATIONS / NEXT IMPROVEMENTS
+- Twelve Data OHLC feed currently does not provide a reliable centralized economic-news calendar or exchange-wide order-book depth in this Worker. The engine does not claim to use either.
+- Volume confirmation is optional and is not scored because the current feed may not provide comparable volume for all three instruments.
+- Aggregated higher timeframes are limited by the 120-bar 5-minute source window; H4 is intentionally not fabricated.
+- Before live trading, validate each symbol independently with historical backtests, forward-demo tracking, spread/slippage assumptions and a minimum sample size. A score is a rules-quality score, not win probability.

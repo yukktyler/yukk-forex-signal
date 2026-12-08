@@ -143,7 +143,7 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.3.0</span></div></div>
+    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.4.0</span></div></div>
     <div id="userBox" class="row hidden"><span id="who" class="muted"></span><span id="membershipStatus" class="pill gold">Membership</span><button class="menuBtn" id="menuOpen" aria-label="Open menu">☰ Menu</button></div>
   </header>
 
@@ -569,14 +569,17 @@ async function runAnalysis() {
     const symbol=$("analysisSymbol").value,tf=$("analysisTF").value;
     const d=await api(`/api/market?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(tf)}`);
     const a=d.analysis;
-    const ai=a.ai||{}; const aiLabel=ai.status==="active"?`AI REVIEW ${ai.decision} · ${ai.confidence}/100`:ai.status==="not_configured"?"AI NOT CONFIGURED":"AI REVIEW UNAVAILABLE";
+    const ai=a.ai||{}; const aiLabel=ai.status==="active"?`AI REVIEW ${ai.decision} · ${ai.confidence}/100`:ai.status==="disabled"?"AI OFF · TECHNICAL MODE":ai.status==="not_configured"?"AI NOT CONFIGURED":"AI REVIEW UNAVAILABLE";
     const displaySide=ai.status==="active"&&!a.aiApproved?"WAIT":(a.side||"WAIT");
     const aiClass=ai.status==="active"&&a.aiApproved?"green":"gold";
     const flags=[...(ai.confirmations||[]).map(x=>"✓ "+x),...(ai.riskFlags||[]).map(x=>"⚠ "+x)];
+    const mtf=a.mtf||{}; const mtfText=`15m ${mtf.m15?.bias||"N/A"} · 30m ${mtf.m30?.bias||"N/A"} · 1h ${mtf.h1?.bias||"N/A"}`;
+    const checks=(a.checks||[]).map(x=>`<div class="row between" style="gap:8px;font-size:12px"><span>${escapeHTML(x.name)} <span class="muted">${escapeHTML(x.detail||"")}</span></span><b>${x.points}/${x.max}</b></div>`).join("");
     $("analysisResult").innerHTML=`<div class="row between"><b>${a.symbol} · ${a.timeframe}</b><span class="pill ${displaySide==="BUY"?"green":displaySide==="SELL"?"red":"gold"}">${displaySide}</span></div>
       <div class="stat">${money(a.price)}</div><p>Hybrid score: <b>${a.score}/100</b> · RSI: ${a.rsi.toFixed(1)}</p>
+      <p><b>Multi-timeframe:</b> ${escapeHTML(mtfText)}</p><div style="display:grid;gap:5px;margin:10px 0">${checks}</div>
       <p><span class="pill ${aiClass}">${escapeHTML(aiLabel)}</span> ${a.aiApproved?'<span class="pill green">AI CONFIRMED</span>':ai.status==="active"?'<span class="pill red">NO TRADE</span>':''}</p>
-      <div class="pricegrid"><div><small>ENTRY</small><b>${money(a.entry)}</b></div><div><small>SL</small><b>${money(a.sl)}</b></div><div><small>TP1</small><b>${money(a.tp1)}</b></div><div><small>TP2</small><b>${money(a.tp2)}</b></div><div><small>TP3</small><b>${money(a.tp3)}</b></div><div><small>ATR</small><b>${money(a.atr)}</b></div></div><p class="muted">${escapeHTML(a.reason)}</p><p class="muted">${flags.map(escapeHTML).join(" · ")}</p><small class="muted">AI confidence is a heuristic review score, not a win probability. ${ai.status==="not_configured"?"Configure OPENAI_API_KEY in Cloudflare to activate AI.":""}</small>`;
+      <div class="pricegrid"><div><small>ENTRY</small><b>${money(a.entry)}</b></div><div><small>SL</small><b>${money(a.sl)}</b></div><div><small>TP1</small><b>${money(a.tp1)}</b></div><div><small>TP2</small><b>${money(a.tp2)}</b></div><div><small>TP3</small><b>${money(a.tp3)}</b></div><div><small>ATR</small><b>${money(a.atr)}</b></div></div><p class="muted">${escapeHTML(a.reason)}</p><p class="muted">${flags.map(escapeHTML).join(" · ")}</p><small class="muted">AI confidence is a heuristic review score, not a win probability. ${ai.status==="disabled"?"AI is disabled by default to avoid API charges.":ai.status==="not_configured"?"Configure OPENAI_API_KEY and ENABLE_OPENAI_REVIEW=true in Cloudflare to activate AI.":""}</small>`;
   }catch(e){$("analysisResult").textContent=e.message;}
 }
 $("loginBtn").addEventListener("click",login);
