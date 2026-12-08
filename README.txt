@@ -91,3 +91,13 @@ DEMO SAFETY
 - Demo prices come from the configured market-data feed and may differ from Exness quotes.
 - The simulator's P/L and margin use the stated contract assumptions and are not evidence of expected live results.
 - Never enable real-money trading until broker execution, contract specifications, spread, margin, order rejection, reconnection and risk controls have been tested on an actual broker Demo account.
+
+
+VERSION 2.8.0 - LIVE CANDLE CHART
+- Replaced the embedded TradingView iframe with an in-app Lightweight Charts candlestick chart.
+- Added 1m, 5m, 15m, 30m, 1H and 4H chart intervals.
+- Historical candles load from the existing authenticated market candles endpoint.
+- Authenticated WebSocket price ticks update the active candle smoothly without reloading the page.
+- The chart shows LIVE TICK STREAM or cached/waiting status; actual real-time availability depends on the configured provider feeds and account plan.
+- Twelve Data history remains cached by the Worker; chart history refresh is limited to every five minutes while the dashboard is visible.
+- Chart library is loaded from the Lightweight Charts CDN and therefore requires internet access.
