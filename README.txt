@@ -109,3 +109,12 @@ VERSION 2.8.1 - SIGNAL CLARITY & MTF FIX
 - Entry/SL/TP values are explicitly labelled reference levels while WAIT; they are not an entry instruction.
 - Multi-timeframe 15m/30m/1h context is now calculated for every selected analysis timeframe using the shared 5m candle cache.
 - Existing 10-minute market cache is retained to limit Twelve Data usage.
+
+
+VERSION 2.8.2 - COMPACT UI + TRADINGVIEW CHART
+- Reduced page spacing, panel padding, typography and mobile layout sizing.
+- Replaced the custom Lightweight Charts candle renderer with TradingView's embedded chart widget.
+- Chart symbol mapping: XAUUSD=OANDA:XAUUSD, BTCUSD=BITSTAMP:BTCUSD, NAS100=CAPITALCOM:US100. TradingView symbol feed availability and real-time exchange access may vary.
+- Removed the YUKK Trade Center interface and its frontend simulator controls. Existing backend Demo API/data routes are left intact and are not displayed.
+- TradingView chart data is provided by TradingView, independently of the YUKK Twelve Data price feed used for dashboard prices and signal monitoring.
+- This is a UI/chart integration; it does not guarantee signal accuracy or profitable trades. Validate feed symbols and analysis on the deployed site before relying on signals.
