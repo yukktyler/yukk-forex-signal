@@ -1,4 +1,4 @@
-YUKK FOREX SIGNAL v2.5.0 — AUTO HYBRID AI + SMART SIGNAL REPLACEMENT
+YUKK FOREX SIGNAL v2.6.0 — AUTO HYBRID AI + SMART SIGNAL REPLACEMENT
 
 PACKAGE FILES
 - index.html: frontend, analysis UI and PWA install metadata
@@ -58,3 +58,12 @@ ANALYSIS LIMITATIONS / NEXT IMPROVEMENTS
 - Volume confirmation is optional and is not scored because the current feed may not provide comparable volume for all three instruments.
 - Aggregated higher timeframes are limited by the 120-bar 5-minute source window; H4 is intentionally not fabricated.
 - Before live trading, validate each symbol independently with historical backtests, forward-demo tracking, spread/slippage assumptions and a minimum sample size. A score is a rules-quality score, not win probability.
+
+
+VERSION 2.6.0 — ANALYSIS QUALITY UPGRADE
+- Rebalanced the 100-point technical score to include ICT premium/discount alignment, displacement, and OTE retracement confluence.
+- Added anti-chase filters: block entries stretched more than 2.0 ATR from EMA21 or on abnormal impulse candles above 3x recent average body.
+- Exposes risk-filter diagnostics and available higher-timeframe count to analysis results.
+- Keeps the existing Twelve Data 10-minute cache, Cron schedule, AI opt-in behavior, D1, Telegram, membership, and signal lifecycle.
+- Risk filters can reduce signal frequency; no signal method guarantees profitable results. Validate with historical backtests and demo forward testing before live trading.
+- Expanded the same cached 5-minute provider request from 120 to 300 candles (about 25 hours) to improve 15m/30m/1h aggregation; request frequency remains on the existing 10-minute cache and Cron cadence. H1 bias now uses EMA5/EMA13 instead of the earlier very short EMA3/EMA5 pair. Provider credit accounting depends on the Twelve Data plan and should be monitored.
