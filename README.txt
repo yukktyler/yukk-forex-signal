@@ -149,3 +149,12 @@ YUKK FOREX SIGNAL v2.11.0 — PRO STRICT COMPLETE INTEGRATION
 - AI review remains optional and disabled unless OPENAI_API_KEY and ENABLE_OPENAI_REVIEW=true are configured.
 - No broker live execution is enabled.
 - Validation performed locally: JavaScript syntax, synthetic walk-forward test, ZIP integrity. Not deployed or validated against live Cloudflare/D1/Twelve Data/TradingView/Telegram services.
+
+
+YUKK FOREX SIGNAL v2.12.0 — CYBER AI UX/UI REFRESH
+- New Cyber AI visual system: deep navy/indigo surfaces, violet AI accents, cyan live-market accents and refined signal cards.
+- Hybrid navigation: persistent desktop left sidebar and mobile bottom navigation, retaining all existing role-gated tabs and logout.
+- Dual theme: Dark and Light toggle, preference stored locally; TradingView embed theme follows the selected theme.
+- Responsive dashboard and compact mobile layout.
+- UI-only release: existing API routes, authentication, memberships, signal logic, Worker analysis and Telegram workflows are retained.
+- No broker execution or deployment is implied by this UI release.

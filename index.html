@@ -138,15 +138,15 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#090817" id="browserThemeColor">
 
 
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.11.0</span></div></div>
-    <div id="userBox" class="row hidden"><span id="who" class="muted"></span><span id="membershipStatus" class="pill gold">Membership</span><button class="menuBtn" id="menuOpen" aria-label="Open menu">☰ Menu</button></div>
+    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">AI-powered market terminal · <span id="appVersion">v2.12.0</span></div></div>
+    <div id="userBox" class="row hidden"><span id="who" class="muted"></span><span id="membershipStatus" class="pill gold">Membership</span><button class="menuBtn themeToggle" id="themeToggle" type="button" aria-label="Switch color theme">☼ Light</button><button class="menuBtn" id="menuOpen" aria-label="Open menu">☰ Menu</button><button class="danger mobileLogout" id="mobileLogout" type="button">↪</button></div>
   </header>
 
   <section id="loginView" class="panel login">
@@ -358,7 +358,7 @@ function paintLivePrice(symbol,price,timestamp,source="stream"){
   streamLastPrices[symbol]=n;document.querySelectorAll(`.signal[data-symbol="${symbol}"] .signalPrice.last b`).forEach(el=>{el.textContent=formatMarketPrice(n,symbol);});
 }
 const TV_SYMBOLS={XAUUSD:"OANDA:XAUUSD",BTCUSD:"BITSTAMP:BTCUSD",NAS100:"CAPITALCOM:US100"};
-function loadMarketChart(){const symbol=$("chartSymbol").value,tf=$("chartTF").value;const caption=$("chartCaption");if(caption)caption.textContent=`${symbol} · ${tf==="60"?"1H":tf==="240"?"4H":tf+"m"}`;const frame=$("tradingviewFrame");if(!frame)return;const tv=TV_SYMBOLS[symbol]||"OANDA:XAUUSD";const src=`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tv)}&interval=${encodeURIComponent(tf)}&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=07110e&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&locale=en`;if(frame.src!==src)frame.src=src;}
+function loadMarketChart(){const symbol=$("chartSymbol").value,tf=$("chartTF").value;const caption=$("chartCaption");if(caption)caption.textContent=`${symbol} · ${tf==="60"?"1H":tf==="240"?"4H":tf+"m"}`;const frame=$("tradingviewFrame");if(!frame)return;const tv=TV_SYMBOLS[symbol]||"OANDA:XAUUSD";const light=document.body.dataset.theme==="light";const src=`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tv)}&interval=${encodeURIComponent(tf)}&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=${light?"f4f5ff":"090817"}&theme=${light?"light":"dark"}&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&locale=en`;if(frame.src!==src)frame.src=src;}
 async function loadLivePrices(){const symbols=["XAUUSD","BTCUSD","NAS100"];await Promise.all(symbols.map(async symbol=>{try{const d=await api(`/api/market/candles?symbol=${symbol}&timeframe=5min`),rows=d.candles||[],c=rows.at(-1),prev=rows.at(-2);if(!c)throw new Error("No cached price");if(!streamLiveSymbols[symbol])paintLivePrice(symbol,Number(c.close),Math.floor(Date.now()/1000),"cache");if(prev&&!streamLiveSymbols[symbol]){const diff=Number(c.close)-Number(prev.close),pct=Number(prev.close)?diff/Number(prev.close)*100:0;$("change-"+symbol).textContent=(diff>0?"▲ +":diff<0?"▼ ":"● ")+formatMarketPrice(Math.abs(diff),symbol)+" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)";$ ("change-"+symbol).className="priceChange "+(diff>0?"":"down");}}catch(e){if(!streamLastPrices[symbol]){$("time-"+symbol).textContent=e.message;$("price-"+symbol).style.color="#ff6574";}}}));if(!Object.values(streamLiveSymbols).every(Boolean))$("marketUpdated").textContent="LIVE FEED: PARTIAL / CACHED FALLBACK · "+new Date().toLocaleTimeString();}
 function streamStatus(text,online=false){const el=$("marketUpdated");if(el){el.textContent=text;el.style.color=online?"#42e69a":"#e5bd74";}const active=$("activeFeedStatus");if(active){active.textContent=online?"LIVE PRICE MONITOR: ON":"LIVE PRICE MONITOR: FALLBACK";active.style.color=online?"#42e69a":"#e5bd74";}}
 function updatePerSymbolFeedStatus(){const live=Object.keys(streamLiveSymbols).filter(k=>streamLiveSymbols[k]);const waiting=Object.keys(streamLiveSymbols).filter(k=>!streamLiveSymbols[k]);const label=(live.length?"LIVE: "+live.join(", "):"LIVE: none")+(waiting.length?" · WAITING/CACHED: "+waiting.join(", "):" · ALL SYMBOLS LIVE");streamStatus(label,live.length===3);}
@@ -466,11 +466,11 @@ async function login() {
 }
 async function logout(callAPI=true) {
   if(callAPI&&token)try{await fetch(API+"/api/auth/logout",{method:"POST",headers:{Authorization:`Bearer ${token}`}});}catch{}
-  stopMarketRefresh();stopActiveRefresh();token="";me=null;closeMenu();localStorage.removeItem("yukk_token");
+  stopMarketRefresh();stopActiveRefresh();token="";me=null;closeMenu();localStorage.removeItem("yukk_token");document.body.classList.remove("app-shell");
   $("appView").classList.add("hidden");$("userBox").classList.add("hidden");$("loginView").classList.remove("hidden");
 }
 async function showApp() {
-  $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("userBox").classList.remove("hidden");
+  $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("userBox").classList.remove("hidden");document.body.classList.add("app-shell");
   $("who").textContent=`${me.username} · ${me.role}`;
   const membership = $("membershipStatus");
   if(me.role === "admin" || !me.expires_at) { membership.textContent="Unlimited"; membership.className="pill gold"; }
@@ -543,6 +543,10 @@ async function runBacktest() {
 }
 $('backtestBtn').addEventListener('click',runBacktest);
 
+function applyTheme(theme){const next=theme==="light"?"light":"dark";document.body.dataset.theme=next;localStorage.setItem("yukk_theme",next);const btn=$("themeToggle");if(btn){btn.textContent=next==="dark"?"☼ Light":"☾ Dark";btn.setAttribute("aria-label",next==="dark"?"Switch to light theme":"Switch to dark theme");}const meta=$("browserThemeColor");if(meta)meta.setAttribute("content",next==="dark"?"#090817":"#f4f5ff");if($("tradingviewFrame")&&!$("appView").classList.contains("hidden"))loadMarketChart();}
+applyTheme(localStorage.getItem("yukk_theme")||"dark");
+$("themeToggle").addEventListener("click",()=>applyTheme(document.body.dataset.theme==="dark"?"light":"dark"));
+$("mobileLogout").addEventListener("click",()=>logout());
 $("loginBtn").addEventListener("click",login);
 $("loginPass").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
 $("publicRecoveryBtn").addEventListener("click",async()=>{
@@ -712,6 +716,55 @@ restoreSession();
   #tab-users select[aria-label="Extend membership"]{width:90px!important;max-width:90px!important;height:32px!important;min-height:32px!important;padding:5px 6px!important;font-size:11px!important}
 }
 @media(max-width:700px){#tab-history .historyCards{grid-template-columns:minmax(0,1fr)!important;gap:9px}#tab-history .historySelect{font-size:9px;margin-bottom:3px}#tab-history .historyActions button{padding:4px 5px!important;font-size:8px!important;min-height:24px!important}}
+
+/* YUKK v2.12.0 — Cyber AI visual system, hybrid navigation, dual theme */
+:root{color-scheme:dark;--bg:#090817;--panel:#111126;--panel2:#191735;--line:#302b59;--green:#48f0d0;--red:#ff668c;--muted:#a6a3c4;--text:#f4f1ff;--gold:#c5a8ff;--ai:#b58cff;--cyan:#4be7f5}
+body{background:radial-gradient(ellipse at 78% -10%,#30205b 0,transparent 38%),radial-gradient(ellipse at 5% 15%,#102d48 0,transparent 34%),#090817;color:var(--text)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.16;background-image:linear-gradient(#a98cff12 1px,transparent 1px),linear-gradient(90deg,#a98cff12 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 78%)}
+.wrap{max-width:1600px;padding:22px 28px}
+body.app-shell .wrap{max-width:none;padding:22px 28px 32px 278px}
+.top{padding:12px 16px;border:1px solid #302b59;border-radius:18px;background:linear-gradient(110deg,#15132bdf,#101a2bdd);backdrop-filter:blur(16px);box-shadow:0 12px 38px #02010d80;margin-bottom:22px}
+.brand{letter-spacing:1.7px}.brand span{color:#b58cff;text-shadow:0 0 18px #9b65ff66}
+.panel{background:linear-gradient(145deg,#17152fef,#101020f5);border:1px solid #302b59;border-radius:18px;box-shadow:0 14px 40px #03020d70}
+button{background:linear-gradient(120deg,#8b5cf6,#4b9dff);color:#fff;box-shadow:0 5px 18px #7447d52c}
+button.secondary,.menuBtn{background:#211e40;color:#e8e4ff;border:1px solid #41396e;box-shadow:none}
+button.danger{background:#421d38;color:#ffd8e6;border-color:#713052}
+input,select{background:#0d0c1d;border-color:#34305b;color:var(--text)}input:focus,select:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #8b5cf622}
+.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.grid>.panel{position:relative;overflow:hidden}.grid>.panel:after{content:"";position:absolute;width:100px;height:100px;right:-45px;top:-55px;border-radius:50%;background:#9b75ff1b;filter:blur(4px)}
+.stat{font-size:clamp(24px,2.5vw,34px);letter-spacing:-1px;color:#f4efff}.muted{color:var(--muted)}
+.priceCard{background:linear-gradient(145deg,#1b1940,#101022);border-color:#3b3468;box-shadow:0 12px 30px #03020c70}.liveValue{color:#f4f0ff}.priceChange{background:#123b43;color:#55f0d8}.priceChange.down{background:#451e39;color:#ff83a2}
+.chartPanel{background:linear-gradient(145deg,#17152f,#0e0e20);border-color:#393262}.tradingviewWrap{border-color:#393262;background:#0b0a19}
+.signal{background:radial-gradient(ellipse at 100% 0%,#29214e 0,transparent 48%),linear-gradient(145deg,#17152f,#0d0d1e);border-color:#3b3468}.signal.buy{--signal-accent:#4be7c8}.signal.sell{--signal-accent:#ff668c}.signalPrice,.signalTarget{background:#0d0d20;border-color:#302b59}.signalPrice.entry{background:#122c35;border-color:#266477}.signalPrice.last b{color:#d3b8ff}.signalProgress{background:#292344}.signalProgress span{background:linear-gradient(90deg,#8b5cf6,#4be7f5)}
+.activeSummary span,.pill,.signalScore{background:#211e40;border-color:#40376b;color:#d9d0ff}.pill.green{color:#5df0c9}.pill.red{color:#ff86a5}.pill.gold{color:#d4baff}
+.notice{background:#171633;border-color:#393262;color:#e4defe}.notice.success{background:#10352f;border-color:#277c6b;color:#a7ffeb}.notice.error{background:#401c32;border-color:#813c61;color:#ffd1e1}
+.tablewrap{border-color:#34305b}th{background:#17152e;color:#b8afd9}td{border-color:#292546}tr:hover td{background:#1b1935}
+.drawer{position:fixed;z-index:91;left:18px;right:auto;top:92px;bottom:18px;height:auto;width:232px;padding:16px;background:linear-gradient(180deg,#17152ff5,#0d0d20f5);border:1px solid #393262;border-radius:20px;transform:none;box-shadow:0 20px 60px #03020d99;backdrop-filter:blur(18px)}
+.drawer .brand{font-size:17px;margin:4px 4px 8px}.drawer button{width:100%;min-height:43px;text-align:left;background:transparent;color:#c9c3e8;border:1px solid transparent;border-radius:12px;box-shadow:none;padding:10px 12px}.drawer button:hover{background:#252047;border-color:#40376b}.drawer button.active{background:linear-gradient(100deg,#6541a8,#254f76);color:#fff;border-color:#9172dc;box-shadow:0 7px 22px #6d4bb433}.drawer .drawerClose{display:none}.drawerFoot{border-color:#302b59}.drawerShade{display:none!important}
+#menuOpen{display:none}.mobileLogout{display:none}.themeToggle{font-size:11px;padding:8px 11px;white-space:nowrap}
+#tab-dashboard> .row:first-child h2,#tab-analysis>h2,#tab-users>h2,#tab-settings>h2,#tab-admin>h2{font-size:21px;letter-spacing:-.3px}
+#appView{min-width:0}.section{margin:20px 0}.section h2{letter-spacing:-.2px}.chartControls select{background:#111027}
+body[data-theme="light"]{color-scheme:light;--bg:#f4f5ff;--panel:#fff;--panel2:#f0efff;--line:#dedcf0;--green:#087f78;--red:#c43b67;--muted:#696783;--text:#201d3b;--gold:#6c4ac5;--ai:#7046c7;--cyan:#087f9b;background:radial-gradient(ellipse at 80% -10%,#e6dfff 0,transparent 40%),radial-gradient(ellipse at 5% 15%,#dff5ff 0,transparent 35%),#f4f5ff;color:var(--text)}
+body[data-theme="light"]:before{opacity:.22;background-image:linear-gradient(#7461ad12 1px,transparent 1px),linear-gradient(90deg,#7461ad12 1px,transparent 1px)}
+body[data-theme="light"] .top{background:#ffffffdc;border-color:#dedcf0;box-shadow:0 10px 30px #51478a12}
+body[data-theme="light"] .panel{background:linear-gradient(145deg,#fff,#f6f5ff);border-color:#dedcf0;box-shadow:0 10px 28px #51478a12}
+body[data-theme="light"] .drawer{background:linear-gradient(180deg,#fff,#f4f2ff);border-color:#dedcf0;box-shadow:0 15px 40px #51478a20}
+body[data-theme="light"] .drawer button{color:#514b70}body[data-theme="light"] .drawer button:hover{background:#eeebff;border-color:#d8d0f3}body[data-theme="light"] .drawer button.active{background:linear-gradient(100deg,#7653c5,#3989a7);color:#fff}
+body[data-theme="light"] button.secondary,body[data-theme="light"] .menuBtn{background:#eeedfa;color:#383353;border-color:#d9d6ec}
+body[data-theme="light"] input,body[data-theme="light"] select{background:#fff;border-color:#d8d5e9;color:#25213f}
+body[data-theme="light"] .priceCard{background:linear-gradient(145deg,#fff,#f1efff);border-color:#dedcf0;box-shadow:0 8px 22px #51478a12}
+body[data-theme="light"] .liveValue,body[data-theme="light"] .stat{color:#272044}
+body[data-theme="light"] .priceChange{background:#e1f7f3;color:#087f78}body[data-theme="light"] .priceChange.down{background:#ffedf2;color:#c43b67}
+body[data-theme="light"] .chartPanel{background:#fff;border-color:#dedcf0}body[data-theme="light"] .tradingviewWrap{background:#fff;border-color:#dedcf0}
+body[data-theme="light"] .signal{background:radial-gradient(ellipse at 100% 0%,#eee8ff 0,transparent 48%),linear-gradient(145deg,#fff,#f7f6ff);border-color:#dedcf0}
+body[data-theme="light"] .signalPrice,body[data-theme="light"] .signalTarget{background:#f5f4fc;border-color:#e1deef}body[data-theme="light"] .signalPrice.entry{background:#e8f8f6;border-color:#bde7df}body[data-theme="light"] .signalPrice.last b{color:#7046c7}
+body[data-theme="light"] .signalProgress{background:#e8e4f5}body[data-theme="light"] .activeSummary span,body[data-theme="light"] .pill,body[data-theme="light"] .signalScore{background:#efedfb;border-color:#dedaf1;color:#554b83}
+body[data-theme="light"] .notice{background:#f0effb;border-color:#dedcf0;color:#393353}body[data-theme="light"] .notice.success{background:#e6f8f2;border-color:#bce9d8;color:#176b57}body[data-theme="light"] .notice.error{background:#fff0f4;border-color:#f1c7d5;color:#92334f}
+body[data-theme="light"] th{background:#f0effa;color:#625d7c}body[data-theme="light"] td{border-color:#e8e5f2}body[data-theme="light"] tr:hover td{background:#f7f6ff}
+body[data-theme="light"] .tablewrap{border-color:#dedcf0}body[data-theme="light"] .signalTarget.hit{background:#e3f8ef;border-color:#b6e7ce}
+@media(max-width:900px){body.app-shell .wrap{padding:14px 14px 92px}.wrap{padding:14px}.top{margin-bottom:14px;padding:10px 12px}.drawer{left:0;right:0;top:auto;bottom:0;height:auto;width:100%;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border:0;border-top:1px solid #393262;border-radius:18px 18px 0 0;display:flex;flex-direction:row;align-items:stretch;gap:5px;overflow-x:auto;overflow-y:hidden;box-shadow:0 -12px 35px #03020d88;transform:none}.drawer>.brand,.drawer>.muted,.drawer .drawerClose{display:none}.drawer button[data-tab]{flex:1 0 auto;width:auto;min-width:66px;min-height:50px;text-align:center;display:flex;align-items:center;justify-content:center;padding:7px 9px;font-size:10px;white-space:nowrap}.drawer button[data-tab].hidden{display:none!important}.drawerFoot{display:flex;align-items:center;flex:0 0 auto;margin:0;padding:0;border:0}.drawerFoot>div{display:none}.drawerFoot #logoutBtn{width:auto;min-height:42px;padding:7px 10px;font-size:10px;white-space:nowrap}.drawerShade{display:none!important}#menuOpen{display:none}.mobileLogout{display:inline-flex;padding:8px 10px;min-width:34px;justify-content:center}.top #who{display:none}.top #userBox{gap:6px}.top #membershipStatus{font-size:9px}.themeToggle{padding:7px 9px;font-size:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid>.panel{padding:12px}.stat{font-size:23px}.livePrices{gap:7px}.priceCard{padding:10px 8px}.chartPanel{padding:12px}.tradingviewWrap{height:390px;min-height:340px}}
+@media(max-width:520px){.brand{font-size:15px}.top{gap:6px}.livePrices{grid-template-columns:repeat(3,minmax(0,1fr))}.priceCard .row{gap:4px;flex-wrap:nowrap}.priceCard .row b{font-size:10px}.priceCard .pill{font-size:8px;padding:3px 5px}.liveValue{font-size:clamp(13px,3.7vw,20px)}.priceCard .muted{font-size:9px}.priceChange{font-size:9px;padding:3px 5px}.chartControls{gap:5px}.chartControls select{min-width:0;padding:7px;font-size:11px}.tradingviewWrap{height:340px;min-height:300px}.drawer button[data-tab]{min-width:62px;font-size:9px;padding:6px 7px}.drawerFoot #logoutBtn{font-size:9px;padding:6px 8px}.themeToggle{font-size:9px;padding:6px 7px}}
+@media(min-width:901px){.wrap{padding-top:20px}body.app-shell .top{position:sticky;top:10px;z-index:50}.drawer button[data-tab]{font-size:13px}.drawerFoot #logoutBtn{margin-top:4px}}
+
 </style>
 
 <script>
