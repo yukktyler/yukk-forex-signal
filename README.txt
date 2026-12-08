@@ -1,4 +1,4 @@
-YUKK FOREX SIGNAL v2.6.0 — AUTO HYBRID AI + SMART SIGNAL REPLACEMENT
+YUKK FOREX SIGNAL v2.7.0 — AUTO HYBRID AI + YUKK DEMO TRADE CENTER
 
 PACKAGE FILES
 - index.html: frontend, analysis UI and PWA install metadata
@@ -67,3 +67,27 @@ VERSION 2.6.0 — ANALYSIS QUALITY UPGRADE
 - Keeps the existing Twelve Data 10-minute cache, Cron schedule, AI opt-in behavior, D1, Telegram, membership, and signal lifecycle.
 - Risk filters can reduce signal frequency; no signal method guarantees profitable results. Validate with historical backtests and demo forward testing before live trading.
 - Expanded the same cached 5-minute provider request from 120 to 300 candles (about 25 hours) to improve 15m/30m/1h aggregation; request frequency remains on the existing 10-minute cache and Cron cadence. H1 bias now uses EMA5/EMA13 instead of the earlier very short EMA3/EMA5 pair. Provider credit accounting depends on the Twelve Data plan and should be monitored.
+
+
+VERSION 2.7.0 — YUKK DEMO TRADE CENTER
+- Adds a YUKK DEMO tab for authenticated users; the first visit automatically creates one persistent virtual account per user with a $10,000 starting balance.
+- Supports simulated market BUY/SELL orders for XAUUSD, BTCUSD and NAS100, 0.01–10.00 lot sizes (0.01 steps), optional Stop Loss and Take Profit, open-position display, manual close, floating P/L, margin/equity and trade history.
+- The simulator uses the existing market-data provider and cache. It does not send orders to Exness or any other broker.
+- Demo contract assumptions: XAUUSD 100 oz per lot; BTCUSD 1 BTC per lot; NAS100 $1 per index point per lot; leverage 1:100. These are simulator assumptions only and are NOT verified Exness contract specifications.
+- Stop Loss / Take Profit checks occur when the Demo account is refreshed/opened using the latest available provider candle price. This is not tick-by-tick broker execution; gaps, spread, swap, commission and slippage are not modeled.
+- Resetting the Demo account restores $10,000 and clears trade history. All open positions must be closed first.
+- Adds an Exness Live/Demo information panel as a clearly marked NOT CONNECTED placeholder. There is no Exness API authentication, MT5 EA, broker order routing, or live trading implementation in this release.
+- Exness MT5 execution will require a separately deployed MT5 Expert Advisor on Windows/VPS. Exness API execution must be implemented only after account eligibility, permissions and supported symbols are verified. Live trading remains disabled.
+- New additive D1 tables: demo_accounts, demo_positions, demo_trades. They are created automatically by ensureSchema(); keep the existing DB binding named DB.
+- New authenticated API routes:
+  GET /api/demo/account?symbol=XAUUSD
+  POST /api/demo/orders
+  POST /api/demo/positions/{id}/close
+  POST /api/demo/reset
+- No existing signals, AI review, Twelve Data cache cadence, Telegram, membership, user management or signal-history behavior is intentionally changed.
+
+DEMO SAFETY
+- This is a virtual simulator, not a broker account and not financial advice.
+- Demo prices come from the configured market-data feed and may differ from Exness quotes.
+- The simulator's P/L and margin use the stated contract assumptions and are not evidence of expected live results.
+- Never enable real-money trading until broker execution, contract specifications, spread, margin, order rejection, reconnection and risk controls have been tested on an actual broker Demo account.

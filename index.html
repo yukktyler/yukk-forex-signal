@@ -139,11 +139,21 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#080808">
+
+<style>
+.tradeHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.tradeHeading h2{margin:0 0 4px;font-size:20px}
+.tradeModeRow{display:flex;gap:8px;margin:12px 0}.tradeMode{background:#10271b;color:var(--muted);border:1px solid var(--line);flex:1}.tradeMode.active{background:var(--gold);color:#171107;border-color:var(--gold)}
+.demoWarning{padding:11px 13px;border:1px solid #85652d;background:#2b2110;border-radius:11px;color:#f5d58e;font-size:12px;margin:12px 0}
+.demoStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.demoStats .panel{padding:13px;min-width:0}.demoStats small{display:block;color:var(--muted);font-size:10px;font-weight:800}.demoStats b{display:block;font-size:clamp(17px,2.4vw,24px);margin-top:5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.demoLayout{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.5fr);gap:12px}.demoLayout .panel,.demoHistoryPanel,.demoSpecs{min-width:0}.demoLayout h3,.demoHistoryPanel h3,.demoSpecs h3{margin:0 0 12px;font-size:16px}.demoLayout .field{margin:10px 0}.demoLayout .row button{flex:1}.buyBtn{background:#1d9b65;color:#fff}.sellBtn{background:#b33e4b;color:#fff}.demoQuote{font-size:12px;color:var(--gold);margin:10px 0;font-weight:800}
+.demoFine{font-size:10px;line-height:1.45}.demoPosition{border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0;background:#09170f}.demoPositionHead{display:flex;justify-content:space-between;gap:8px;align-items:center}.demoPositionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0}.demoPositionGrid div{background:#07120c;padding:7px;border-radius:7px;min-width:0}.demoPositionGrid small{display:block;color:var(--muted);font-size:9px}.demoPositionGrid b{font-size:12px;overflow-wrap:anywhere}.demoPosition button{padding:6px 9px;font-size:10px;min-height:27px}.demoHistoryPanel,.demoSpecs{margin-top:12px}.demoHistoryPanel .row{margin-bottom:8px}.demoSpecs p,.demoSpecs li,#exnessModePanel{font-size:12px;line-height:1.6}.profitPositive{color:var(--green)}.profitNegative{color:var(--red)}#tab-trade .tablewrap table{min-width:650px}
+@media(max-width:700px){.demoStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.demoStats .panel{padding:10px}.demoLayout{grid-template-columns:minmax(0,1fr)}.demoLayout .panel{padding:12px}.demoPositionGrid{gap:5px}.demoPositionGrid b{font-size:10px}.tradeHeading h2{font-size:17px}}
+</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.6.0</span></div></div>
+    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.7.0</span></div></div>
     <div id="userBox" class="row hidden"><span id="who" class="muted"></span><span id="membershipStatus" class="pill gold">Membership</span><button class="menuBtn" id="menuOpen" aria-label="Open menu">☰ Menu</button></div>
   </header>
 
@@ -180,6 +190,7 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
       <div class="brand">YUKK <span>FOREX SIGNAL</span></div>
       <div class="muted" style="font-size:12px;margin-bottom:8px">NAVIGATION</div>
       <button class="active" data-tab="dashboard">▦ &nbsp; Dashboard</button>
+      <button data-tab="trade">⇄ &nbsp; Trade Center</button>
       <button data-tab="analysis">⌁ &nbsp; Analysis</button>
       <button data-tab="active">◉ &nbsp; Active Signals</button>
       <button data-tab="history">◷ &nbsp; Signals History</button>
@@ -211,6 +222,59 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
       <div class="notice">Market prices are provided by your configured data provider and may be delayed depending on your Twelve Data plan. Always manage risk before trading.</div>
     </section>
 
+
+    <section id="tab-trade" class="tab section hidden">
+      <div class="tradeHeading"><div><h2>YUKK TRADE CENTER</h2><div class="muted">Paper trading simulator · No real money is used</div></div><button class="secondary" id="demoRefresh">↻ Refresh</button></div>
+      <div class="tradeModeRow">
+        <button class="tradeMode active" id="demoModeBtn" type="button">YUKK DEMO</button>
+        <button class="tradeMode" id="exnessModeBtn" type="button">EXNESS LIVE / DEMO</button>
+      </div>
+      <div id="demoModePanel">
+        <div class="demoWarning"><b>DEMO ONLY</b> · Virtual account. Prices are indicative from the configured market-data feed; execution, spreads, swaps and slippage may differ from a broker.</div>
+        <div class="demoStats">
+          <div class="panel"><small>BALANCE</small><b id="demoBalance">$10,000.00</b></div>
+          <div class="panel"><small>EQUITY</small><b id="demoEquity">$10,000.00</b></div>
+          <div class="panel"><small>FLOATING P/L</small><b id="demoFloating">$0.00</b></div>
+          <div class="panel"><small>FREE MARGIN</small><b id="demoFreeMargin">$10,000.00</b></div>
+        </div>
+        <div class="demoLayout">
+          <div class="panel">
+            <h3>Open Demo Trade</h3>
+            <div class="field"><label>Symbol</label><select id="demoSymbol"><option value="XAUUSD">XAUUSD · Gold</option><option value="BTCUSD">BTCUSD · Bitcoin</option><option value="NAS100">NAS100 · Nasdaq 100</option></select></div>
+            <div class="field"><label>Direction</label><select id="demoSide"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
+            <div class="field"><label>Lot Size</label><input id="demoLot" type="number" min="0.01" max="10" step="0.01" value="0.01"></div>
+            <div class="field"><label>Stop Loss (price, optional)</label><input id="demoSL" type="number" min="0" step="any" placeholder="Optional"></div>
+            <div class="field"><label>Take Profit (price, optional)</label><input id="demoTP" type="number" min="0" step="any" placeholder="Optional"></div>
+            <div class="demoQuote" id="demoQuote">Current price: loading…</div>
+            <div class="row"><button id="demoBuyBtn" class="buyBtn">BUY</button><button id="demoSellBtn" class="sellBtn">SELL</button></div>
+            <div id="demoTradeMsg" class="notice hidden"></div>
+            <p class="muted demoFine">Leverage 1:100 · Lot 0.01–10.00 · Contract assumptions are shown below. Demo results are not broker execution results.</p>
+          </div>
+          <div class="panel">
+            <div class="row between"><h3>Open Positions</h3><span class="pill green" id="demoOpenCount">0 OPEN</span></div>
+            <div id="demoPositions" class="demoPositions"><div class="empty">Loading demo positions…</div></div>
+          </div>
+        </div>
+        <div class="panel demoHistoryPanel">
+          <div class="row between"><h3>Demo Trade History</h3><button class="secondary" id="demoResetBtn">Reset Demo Balance</button></div>
+          <div id="demoHistory" class="tablewrap"><div class="empty">Loading history…</div></div>
+        </div>
+        <div class="panel demoSpecs">
+          <h3>Demo Contract Assumptions</h3>
+          <p><b>XAUUSD:</b> 1 lot = 100 oz · <b>BTCUSD:</b> 1 lot = 1 BTC · <b>NAS100:</b> 1 lot = $1 per index point. Leverage 1:100. These are simulator assumptions, not verified Exness contract specifications.</p>
+        </div>
+      </div>
+      <div id="exnessModePanel" class="panel hidden">
+        <div class="row between"><h3>Exness Account Connection</h3><span class="pill gold">NOT CONNECTED</span></div>
+        <p>Exness MT5 and Exness API connectors are planned as separate execution adapters. No broker credentials are collected or stored in this page.</p>
+        <ul>
+          <li><b>MT5:</b> requires an Expert Advisor running on Windows or VPS. An iPhone cannot host an MT5 EA.</li>
+          <li><b>Exness API:</b> access and supported instruments depend on Exness eligibility and API scope. NAS100 support must be verified before use.</li>
+          <li><b>Live trading:</b> remains disabled until the broker connection is implemented, tested on Demo, and explicitly authorized.</li>
+        </ul>
+        <div class="notice">This panel does not connect to Exness yet. YUKK Demo works independently and does not use real funds.</div>
+      </div>
+    </section>
     <section id="tab-analysis" class="tab section hidden">
       <h2>Market Analysis</h2>
       <div class="panel">
@@ -327,6 +391,63 @@ function signalCard(s) {
     <div class="signalFoot"><span>Signal #${Number(s.id)||"--"}</span><span>Opened ${escapeHTML(created)}</span></div>
   </article>`;
 }
+
+let demoPortfolioCache=null;
+function demoMoney(v){const n=Number(v)||0;return (n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function demoPriceText(symbol,price){return Number(price).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:symbol==="XAUUSD"?3:2});}
+function setTradeMode(mode){
+  const demo=mode==="demo";
+  $("demoModePanel").classList.toggle("hidden",!demo);
+  $("exnessModePanel").classList.toggle("hidden",demo);
+  $("demoModeBtn").classList.toggle("active",demo);
+  $("exnessModeBtn").classList.toggle("active",!demo);
+}
+async function loadDemoPortfolio(){
+  $("demoTradeMsg").classList.add("hidden");
+  try{
+    const d=await api(`/api/demo/account?symbol=${encodeURIComponent($("demoSymbol").value)}`);demoPortfolioCache=d;
+    const a=d.account||{};
+    $("demoBalance").textContent=demoMoney(a.balance);
+    $("demoEquity").textContent=demoMoney(a.equity);
+    const floating=Number(a.equity)-Number(a.balance);
+    $("demoFloating").textContent=demoMoney(floating);
+    $("demoFloating").className=floating>=0?"profitPositive":"profitNegative";
+    $("demoFreeMargin").textContent=demoMoney(a.free_margin);
+    $("demoOpenCount").textContent=(d.positions||[]).length+" OPEN";
+    const symbol=$("demoSymbol").value,quote=d.quotes?.[symbol];
+    $("demoQuote").textContent=quote==null?"Current price: unavailable":`Current ${symbol} price: ${demoPriceText(symbol,quote)}`;
+    const positions=d.positions||[];
+    $("demoPositions").innerHTML=positions.length?positions.map(pos=>{
+      const pnl=Number(pos.unrealized_profit)||0;
+      return `<article class="demoPosition"><div class="demoPositionHead"><b>${escapeHTML(pos.symbol)} · <span class="${pos.side==="BUY"?"profitPositive":"profitNegative"}">${escapeHTML(pos.side)}</span> ${Number(pos.lot).toFixed(2)} lot</b><b class="${pnl>=0?"profitPositive":"profitNegative"}">${demoMoney(pnl)}</b></div><div class="demoPositionGrid"><div><small>ENTRY</small><b>${demoPriceText(pos.symbol,pos.entry)}</b></div><div><small>MARKET</small><b>${demoPriceText(pos.symbol,pos.current_price)}</b></div><div><small>MARGIN</small><b>${demoMoney(pos.margin)}</b></div><div><small>STOP LOSS</small><b>${pos.stop_loss==null?"—":demoPriceText(pos.symbol,pos.stop_loss)}</b></div><div><small>TAKE PROFIT</small><b>${pos.take_profit==null?"—":demoPriceText(pos.symbol,pos.take_profit)}</b></div><div><small>OPENED</small><b>${new Date(pos.opened_at).toLocaleString()}</b></div></div><button class="danger" onclick="closeDemoPosition(${Number(pos.id)})">Close Position</button></article>`;
+    }).join(""):`<div class="empty">No open demo positions.</div>`;
+    const history=d.history||[];
+    $("demoHistory").innerHTML=history.length?`<table><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Lot</th><th>Entry</th><th>Close</th><th>P/L</th><th>Status</th></tr></thead><tbody>${history.map(t=>`<tr><td>${new Date(t.closed_at||t.opened_at).toLocaleString()}</td><td>${escapeHTML(t.symbol)}</td><td>${escapeHTML(t.side)}</td><td>${Number(t.lot).toFixed(2)}</td><td>${demoPriceText(t.symbol,t.entry)}</td><td>${t.close_price==null?"—":demoPriceText(t.symbol,t.close_price)}</td><td class="${Number(t.profit)>=0?"profitPositive":"profitNegative"}">${demoMoney(t.profit)}</td><td>${escapeHTML(t.status)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">No demo trades yet.</div>`;
+  }catch(e){$("demoPositions").textContent=e.message;$("demoHistory").textContent=e.message;}
+}
+async function openDemoTrade(side){
+  const button=side==="BUY"?$("demoBuyBtn"):$("demoSellBtn");
+  button.disabled=true;
+  try{
+    const body={symbol:$("demoSymbol").value,side,lot:Number($("demoLot").value),stopLoss:$("demoSL").value||null,takeProfit:$("demoTP").value||null};
+    await api("/api/demo/orders",{method:"POST",body:JSON.stringify(body)});
+    showMsg($("demoTradeMsg"),`${side} ${body.symbol} demo order opened.`,true);
+    $("demoSL").value="";$("demoTP").value="";
+    await loadDemoPortfolio();
+  }catch(e){showMsg($("demoTradeMsg"),e.message);}
+  finally{button.disabled=false;}
+}
+async function closeDemoPosition(id){
+  if(!confirm("Close this YUKK Demo position at the latest available price?"))return;
+  try{const d=await api(`/api/demo/positions/${id}/close`,{method:"POST"});showMsg($("demoTradeMsg"),`Position closed · P/L ${demoMoney(d.profit)}`,true);await loadDemoPortfolio();}
+  catch(e){showMsg($("demoTradeMsg"),e.message);}
+}
+async function resetDemoAccount(){
+  if(!confirm("Reset your YUKK Demo balance to $10,000 and clear trade history? All open positions must be closed first."))return;
+  try{const d=await api("/api/demo/reset",{method:"POST"});showMsg($("demoTradeMsg"),d.message,true);await loadDemoPortfolio();}
+  catch(e){showMsg($("demoTradeMsg"),e.message);}
+}
+
 function setTab(tab) {
   document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
   $("tab-"+tab).classList.remove("hidden");
@@ -340,6 +461,7 @@ function setTab(tab) {
   if(tab==="history") loadHistory();
   if(tab==="users" && me.role==="admin") loadUsers();
   if(tab==="settings") checkAPI();
+  if(tab==="trade") { setTradeMode("demo"); loadDemoPortfolio(); }
 }
 let marketRefreshTimer=null, activeRefreshTimer=null, lastTVChartKey="";
 let marketSocket=null, marketReconnectTimer=null, marketHeartbeatTimer=null, marketStreamActive=false;
@@ -597,6 +719,14 @@ async function runAnalysis() {
       <div class="pricegrid"><div><small>ENTRY</small><b>${money(a.entry)}</b></div><div><small>SL</small><b>${money(a.sl)}</b></div><div><small>TP1</small><b>${money(a.tp1)}</b></div><div><small>TP2</small><b>${money(a.tp2)}</b></div><div><small>TP3</small><b>${money(a.tp3)}</b></div><div><small>ATR</small><b>${money(a.atr)}</b></div></div><p class="muted">${escapeHTML(a.reason)}</p><p class="muted">${flags.map(escapeHTML).join(" · ")}</p><small class="muted">AI confidence is a heuristic review score, not a win probability. ${ai.status==="disabled"?"AI is disabled by default to avoid API charges.":ai.status==="not_configured"?"Configure OPENAI_API_KEY and ENABLE_OPENAI_REVIEW=true in Cloudflare to activate AI.":""}</small>`;
   }catch(e){$("analysisResult").textContent=e.message;}
 }
+
+$("demoRefresh").addEventListener("click",loadDemoPortfolio);
+$("demoSymbol").addEventListener("change",loadDemoPortfolio);
+$("demoBuyBtn").addEventListener("click",()=>openDemoTrade("BUY"));
+$("demoSellBtn").addEventListener("click",()=>openDemoTrade("SELL"));
+$("demoResetBtn").addEventListener("click",resetDemoAccount);
+$("demoModeBtn").addEventListener("click",()=>setTradeMode("demo"));
+$("exnessModeBtn").addEventListener("click",()=>setTradeMode("exness"));
 $("loginBtn").addEventListener("click",login);
 $("loginPass").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
 $("publicRecoveryBtn").addEventListener("click",async()=>{
