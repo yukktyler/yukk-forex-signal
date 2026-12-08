@@ -137,7 +137,7 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.0.1</span></div></div>
+    <div class="brand">YUKK <span>FOREX SIGNAL</span><div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">Market analysis dashboard · <span id="appVersion">v2.1.0</span></div></div>
     <div id="userBox" class="row hidden"><span id="who" class="muted"></span><span id="membershipStatus" class="pill gold">Membership</span><button class="menuBtn" id="menuOpen" aria-label="Open menu">☰ Menu</button></div>
   </header>
 
@@ -482,11 +482,8 @@ async function loadHistory() {
       $("historyTable").innerHTML=`<div class="empty">${showingHiddenHistory?"No hidden signals.":"No signal history yet."}</div>`;
       updateDeleteButton();return;
     }
-    const selectHead=admin?'<th><input class="check" type="checkbox" id="selectAll" aria-label="Select all signals"></th>':'';
-    const rows=historyRows.map(s=>`<tr>${admin?`<td><input class="check signal-check" type="checkbox" value="${s.id}" aria-label="Select signal ${s.id}"></td>`:''}<td>#${s.id}</td><td>${s.symbol}</td><td>${s.side}</td><td>${money(s.entry)}</td><td>${money(s.sl)}</td><td>${money(s.tp1)} / ${money(s.tp2)} / ${money(s.tp3)}</td><td>${statusPill(s.status)}</td><td>${new Date(s.created_at).toLocaleString()}</td></tr>`).join("");
-    $("historyTable").innerHTML=`<table><thead><tr>${selectHead}<th>ID</th><th>Market</th><th>Side</th><th>Entry</th><th>SL</th><th>TP1 / TP2 / TP3</th><th>Result</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`;
-    const selectAll=$("selectAll");
-    if(selectAll)selectAll.addEventListener("change",e=>{document.querySelectorAll(".signal-check").forEach(c=>c.checked=e.target.checked);updateDeleteButton();});
+    const cards=historyRows.map(s=>`<div class="historyItem">${admin?`<label class="historySelect"><input class="check signal-check" type="checkbox" value="${s.id}" aria-label="Select signal ${s.id}"> <span>Select #${s.id}</span></label>`:''}${signalCard(s)}</div>`).join("");
+    $("historyTable").innerHTML=`<div class="cards historyCards">${cards}</div>`;
     document.querySelectorAll(".signal-check").forEach(c=>c.addEventListener("change",updateDeleteButton));
     updateDeleteButton();
   } catch(e) { alert(e.message); }
@@ -651,8 +648,6 @@ $("scanBtn").addEventListener("click",async()=>{
 $("telegramTestBtn").addEventListener("click",async()=>{const b=$("telegramTestBtn");b.disabled=true;b.textContent="Testing...";try{await api("/api/admin/telegram-test",{method:"POST"});showMsg($("adminMsg"),"Telegram test delivered successfully. Check your Telegram chat.",true);}catch(e){showMsg($("adminMsg"),"Telegram test failed: "+e.message+". Check TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, and send /start to the bot first.");}finally{b.disabled=false;b.textContent="Test Telegram";}});
 restoreSession();
 </script>
-</body>
-</html>
 
 <style>
 /* v2.0.1 compact density pass: shrink History and User Management another ~35% */
@@ -713,3 +708,36 @@ restoreSession();
   #tab-users select[aria-label="Extend membership"]{width:64px!important;max-width:64px!important;height:23px!important;min-height:23px!important;font-size:8px!important;}
 }
 </style>
+
+<style>
+/* v2.1.0: History cards reuse the exact Active Signal card renderer. */
+#tab-history .historyCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:8px}
+#tab-history .historyItem{min-width:0}
+#tab-history .historySelect{display:flex;align-items:center;gap:5px;width:max-content;margin:0 0 5px 3px;color:var(--muted);font-size:10px}
+#tab-history .historySelect input{width:13px;height:13px;margin:0}
+#tab-history .historyActions button{padding:5px 8px!important;min-height:26px!important;font-size:10px!important;border-radius:7px!important}
+@media(min-width:701px){
+  #tab-history .historyPanel{padding:17px!important;border-radius:16px!important}
+  #tab-history .historyToolbar{gap:10px;margin-bottom:12px}
+  #tab-history .historyToolbar h2{font-size:18px!important;margin:0 0 12px!important}
+  #tab-history .historyActions{gap:8px}
+  #tab-history .historyActions button{padding:7px 11px!important;min-height:34px!important;font-size:12px!important}
+  #tab-users > .panel{padding:18px!important;border-radius:16px!important}
+  #tab-users h2{font-size:18px!important;margin-bottom:12px!important}
+  #tab-users .field{gap:7px;margin:10px 0}
+  #tab-users .field label{font-size:11px;min-height:initial}
+  #tab-users .field input,#tab-users .field select{height:40px!important;min-height:40px!important;padding:8px 10px!important;font-size:13px!important}
+  #tab-users #newMembership{height:40px!important;min-height:40px!important;padding:8px 10px!important;font-size:13px!important}
+  #tab-users #createUserBtn{height:40px!important;min-height:40px!important;padding:8px 14px!important;font-size:12px!important}
+  #tab-users table{min-width:800px}
+  #tab-users th,#tab-users td{padding:9px 10px!important;font-size:12px!important;line-height:1.35}
+  #tab-users th{font-size:11px!important}
+  #tab-users .pill{padding:3px 7px!important;font-size:10px!important}
+  #tab-users button{padding:7px 10px!important;min-height:32px!important;font-size:11px!important}
+  #tab-users select[aria-label="Extend membership"]{width:90px!important;max-width:90px!important;height:32px!important;min-height:32px!important;padding:5px 6px!important;font-size:11px!important}
+}
+@media(max-width:700px){#tab-history .historyCards{grid-template-columns:minmax(0,1fr)!important;gap:9px}#tab-history .historySelect{font-size:9px;margin-bottom:3px}#tab-history .historyActions button{padding:4px 5px!important;font-size:8px!important;min-height:24px!important}}
+</style>
+
+</body>
+</html>
