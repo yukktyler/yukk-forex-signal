@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yukk-forex-shell-v2.13.1';
+const CACHE_NAME = 'yukk-forex-shell-v2.13.2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-32.png', './assets/yukk-logo.svg', './assets/yukk-app-icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
