@@ -1,5 +1,5 @@
 const CACHE_NAME = 'yukk-forex-shell-v2.13.1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-32.png'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-32.png', './assets/yukk-logo.svg', './assets/yukk-app-icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -30,7 +30,7 @@ self.addEventListener('push', event => {
   const title = String(payload.title || 'YUKK FOREX SIGNAL').slice(0, 80);
   const options = {
     body: String(payload.body || payload.message || 'New trading update is available.').slice(0, 240),
-    icon: './icon-192.png',
+    icon: './assets/yukk-app-icon.svg',
     badge: './icon-32.png',
     tag: String(payload.tag || payload.id || 'yukk-forex-update').slice(0, 100),
     renotify: Boolean(payload.renotify),
