@@ -267,6 +267,22 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
         <div id="apiDetails" class="notice">Checking API health...</div>
         <button class="secondary" id="apiCheckBtn">Check API Connection</button>
       </div>
+      <div class="panel section" id="pushSettingsPanel">
+        <div class="row between"><b>Browser / PWA Push Notifications</b><span id="pushStatusBadge" class="pill gold">Checking...</span></div>
+        <p class="muted" style="font-size:12px">Receive automatic alerts for new XAUUSD, BTCUSD and NAS100 signals, TP1/TP2/TP3, SL and replacements. On iPhone, install this website to the Home Screen before enabling notifications.</p>
+        <div class="actions">
+          <button id="enablePushBtn">Enable Push Notifications</button>
+          <button class="secondary" id="disablePushBtn">Disable on This Device</button>
+        </div>
+        <div class="row" style="gap:14px;margin-top:14px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:7px;font-size:12px"><input class="check" type="checkbox" id="pushPrefNew" checked> New signals</label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:12px"><input class="check" type="checkbox" id="pushPrefTP" checked> TP1 / TP2 / TP3</label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:12px"><input class="check" type="checkbox" id="pushPrefSL" checked> Stop Loss</label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:12px"><input class="check" type="checkbox" id="pushPrefReplace" checked> Replacements</label>
+        </div>
+        <div class="actions" style="margin-top:12px"><button class="secondary" id="savePushPrefsBtn">Save Notification Preferences</button></div>
+        <div id="pushMsg" class="notice hidden" role="status" aria-live="polite"></div>
+      </div>
     </section>
 
     <section id="tab-admin" class="tab section hidden">
@@ -279,7 +295,7 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
           <div style="flex:1;min-width:130px" class="field"><label>New Password</label><input id="recoveryPass" type="password" placeholder="At least 8 characters"></div>
           <div style="min-width:130px" class="field"><label>Action</label><select id="recoveryAction"><option value="create">Create Admin</option><option value="reset">Reset Admin Password</option></select></div>
         </div>
-        <div class="actions"><button id="recoveryBtn">Submit Admin Recovery</button><button class="secondary" id="scanBtn">Run Signal Scan Now</button><button class="secondary" id="telegramTestBtn">Test Telegram</button></div>
+        <div class="actions"><button id="recoveryBtn">Submit Admin Recovery</button><button class="secondary" id="scanBtn">Run Signal Scan Now</button><button class="secondary" id="telegramTestBtn">Test Telegram</button><button class="secondary" id="pushTestBtn">Test Push</button></div>
         <div id="adminMsg" class="notice hidden"></div>
       </div>
     </section>
@@ -484,7 +500,7 @@ async function showApp() {
   else { const left=Math.ceil((new Date(me.expires_at).getTime()-Date.now())/86400000); membership.textContent=left<=0?"Expired":left===1?"Expires today":`${left} days left`; membership.className="pill "+(left<=1?"red":left<=7?"gold":"green"); }
   $("usersTab").classList.toggle("hidden",me.role!=="admin");$("adminTab").classList.toggle("hidden",me.role!=="admin");
   document.querySelectorAll("#sideMenu button[data-tab]").forEach(b=>b.classList.toggle("hidden",["users","admin"].includes(b.dataset.tab)&&me.role!=="admin"));
-  checkAPI();setTab("dashboard");
+  checkAPI();refreshPushStatus();setTab("dashboard");
 }
 async function restoreSession() {
   if(!token)return;
@@ -553,6 +569,15 @@ $('backtestBtn').addEventListener('click',runBacktest);
 function applyTheme(theme){const next=theme==="light"?"light":"dark";document.body.dataset.theme=next;localStorage.setItem("yukk_theme",next);const btn=$("themeToggle");if(btn){btn.innerHTML=next==="dark"?'<svg class="navIcon" aria-hidden="true"><use href="#yukk-i-sun"></use></svg><span>Light</span>':'<svg class="navIcon" aria-hidden="true"><use href="#yukk-i-moon"></use></svg><span>Dark</span>';btn.setAttribute("aria-label",next==="dark"?"Switch to light theme":"Switch to dark theme");}const meta=$("browserThemeColor");if(meta)meta.setAttribute("content",next==="dark"?"#090817":"#f4f5ff");if($("tradingviewFrame")&&!$("appView").classList.contains("hidden"))loadMarketChart();}
 applyTheme(localStorage.getItem("yukk_theme")||"dark");
 $("themeToggle").addEventListener("click",()=>applyTheme(document.body.dataset.theme==="dark"?"light":"dark"));
+$("enablePushBtn").addEventListener("click",enablePushNotifications);
+$("disablePushBtn").addEventListener("click",disablePushNotifications);
+$("savePushPrefsBtn").addEventListener("click",savePushPreferences);
+$("pushTestBtn").addEventListener("click",async()=>{
+  const b=$("pushTestBtn");b.disabled=true;
+  try{const d=await api("/api/admin/push-test",{method:"POST",body:"{}"});showMsg($("adminMsg"),`Push test: ${d.sent} sent · ${d.failed} failed · ${d.expired} expired`,d.ok);}
+  catch(e){showMsg($("adminMsg"),e.message);}
+  finally{b.disabled=false;}
+});
 $("mobileLogout").addEventListener("click",()=>logout());
 $("loginBtn").addEventListener("click",login);
 $("loginPass").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
@@ -583,6 +608,102 @@ document.querySelectorAll("#sideMenu button[data-tab]").forEach(b=>b.addEventLis
 function openMenu(){ $("sideMenu").classList.add("open");$("drawerShade").classList.add("open"); }
 function closeMenu(){ $("sideMenu").classList.remove("open");$("drawerShade").classList.remove("open"); }
 $("menuOpen").addEventListener("click",openMenu);$("menuClose").addEventListener("click",closeMenu);$("drawerShade").addEventListener("click",closeMenu);
+
+function pushBase64ToBytes(base64String) {
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map(ch => ch.charCodeAt(0)));
+}
+function pushPreferencesFromUI() {
+  return {
+    newSignals: $("pushPrefNew").checked,
+    targetHits: $("pushPrefTP").checked,
+    stopLoss: $("pushPrefSL").checked,
+    replacements: $("pushPrefReplace").checked
+  };
+}
+function setPushPreferencesUI(p={}) {
+  $("pushPrefNew").checked = p.newSignals !== false;
+  $("pushPrefTP").checked = p.targetHits !== false;
+  $("pushPrefSL").checked = p.stopLoss !== false;
+  $("pushPrefReplace").checked = p.replacements !== false;
+}
+async function refreshPushStatus() {
+  const badge = $("pushStatusBadge");
+  if (!badge) return;
+  try {
+    const d = await api("/api/push/status");
+    setPushPreferencesUI(d.preferences || {});
+    if (!d.configured) { badge.className="pill gold"; badge.textContent="Backend not configured"; return; }
+    const reg = await navigator.serviceWorker?.getRegistration("./");
+    const sub = await reg?.pushManager?.getSubscription();
+    badge.className = d.subscribed && sub ? "pill green" : "pill gold";
+    badge.textContent = d.subscribed && sub ? "Enabled on this device" : "Not enabled";
+  } catch (e) {
+    badge.className="pill gold";
+    badge.textContent="Unavailable";
+  }
+}
+async function enablePushNotifications() {
+  const btn = $("enablePushBtn"), msg = $("pushMsg");
+  btn.disabled = true;
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      throw new Error("This browser does not support Web Push notifications.");
+    }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isIOS && !isStandalone) throw new Error("On iPhone: tap Share → Add to Home Screen, open the installed app, then enable Push.");
+    if (!window.isSecureContext) throw new Error("Push notifications require a secure HTTPS connection.");
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") throw new Error("Notification permission was not granted.");
+    const keyData = await api("/api/push/public-key");
+    const registration = await navigator.serviceWorker.ready;
+    if (!registration.pushManager) throw new Error("Push Manager is unavailable for this service worker.");
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: pushBase64ToBytes(keyData.publicKey)
+      });
+    }
+    await api("/api/push/subscribe", {
+      method:"POST",
+      body:JSON.stringify({ subscription:subscription.toJSON(), preferences:pushPreferencesFromUI() })
+    });
+    showMsg(msg,"Push notifications enabled on this device.",true);
+    await refreshPushStatus();
+  } catch (e) {
+    showMsg(msg,e.message || "Unable to enable Push notifications.");
+  } finally { btn.disabled = false; }
+}
+async function disablePushNotifications() {
+  const msg = $("pushMsg"), btn = $("disablePushBtn");
+  btn.disabled = true;
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration("./");
+    const subscription = await registration?.pushManager?.getSubscription();
+    if (subscription) {
+      await api("/api/push/subscribe",{method:"DELETE",body:JSON.stringify({endpoint:subscription.endpoint})});
+      await subscription.unsubscribe();
+    }
+    showMsg(msg,"Push notifications disabled for this device.",true);
+    await refreshPushStatus();
+  } catch (e) { showMsg(msg,e.message || "Unable to disable Push notifications."); }
+  finally { btn.disabled=false; }
+}
+async function savePushPreferences() {
+  const btn=$("savePushPrefsBtn"), msg=$("pushMsg");
+  btn.disabled=true;
+  try {
+    const p=pushPreferencesFromUI();
+    await api("/api/push/preferences",{method:"PATCH",body:JSON.stringify(p)});
+    showMsg(msg,"Notification preferences saved.",true);
+  } catch(e) { showMsg(msg,e.message || "Unable to save preferences."); }
+  finally { btn.disabled=false; }
+}
+
 async function checkAPI(){
   const dot=$("apiDot"),label=$("apiStatus"),badge=$("settingsApiBadge"),details=$("apiDetails");
   try{
