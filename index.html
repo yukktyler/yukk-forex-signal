@@ -151,7 +151,7 @@ input,select{width:100%;background:#07150f;border:1px solid var(--line);border-r
 <div class="wrap">
   <header class="top">
     <div class="brand brandLockup"><img src="./assets/yukk-logo.svg" alt="YUKK FOREX SIGNAL PRO STRICT"><div class="brandMeta">AI-powered market terminal · <span id="appVersion">v2.13.0 PRO STRICT</span></div></div>
-    <div id="userBox" class="row hidden"><span id="who" class="muted"></span><span id="membershipStatus" class="pill gold">Membership</span><button class="menuBtn themeToggle" id="themeToggle" type="button" aria-label="Switch color theme">☼ Light</button><button class="menuBtn" id="menuOpen" aria-label="Open menu"><svg class="navIcon" aria-hidden="true" focusable="false"><use href="#yukk-i-menu"></use></svg><span>Menu</span></button><button class="danger mobileLogout" id="mobileLogout" type="button" aria-label="Log out"><svg class="navIcon" aria-hidden="true" focusable="false"><use href="#yukk-i-logout"></use></svg></button></div>
+    <div id="userBox" class="row hidden"><span id="who" class="muted"></span><span id="membershipStatus" class="pill gold">Membership</span><button class="menuBtn themeToggle" id="themeToggle" type="button" aria-label="Switch color theme"><svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg> Light</button><button class="menuBtn" id="menuOpen" aria-label="Open menu"><svg class="navIcon" aria-hidden="true" focusable="false"><use href="#yukk-i-menu"></use></svg><span>Menu</span></button><button class="danger mobileLogout" id="mobileLogout" type="button" aria-label="Log out"><svg class="navIcon" aria-hidden="true" focusable="false"><use href="#yukk-i-logout"></use></svg></button></div>
   </header>
 
   <section id="loginView" class="panel login">
@@ -322,7 +322,7 @@ function signalCard(s) {
   const checked=s.last_checked_at?new Date(s.last_checked_at).toLocaleTimeString():"Waiting for check";
   const created=s.created_at?new Date(s.created_at).toLocaleString():"--";
   const side=s.side==="BUY"?"BUY":"SELL";
-  const target=n=>`<div class="signalTarget ${hit(n)?"hit":""}"><small>TAKE PROFIT ${n}</small><b>${money(s[`tp${n}`])}${hit(n)?" · ✓ HIT":""}</b></div>`;
+  const target=n=>`<div class="signalTarget ${hit(n)?"hit":""}"><small>TAKE PROFIT ${n}</small><b>${money(s[`tp${n}`])}${hit(n)?" · <svg class=\"uiIcon uiIcon--small\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"/></svg> HIT":""}</b></div>`;
   return `<article class="signal ${side.toLowerCase()}" data-symbol="${escapeHTML(s.symbol||"")}">
     <div class="signalTop"><div><h3>${escapeHTML(s.symbol||"MARKET")}</h3><div class="signalMeta"><span class="signalDirection">${side==="BUY"?"▲ LONG":"▼ SHORT"}</span><span class="pill">${escapeHTML(s.timeframe||"5min")}</span><span class="signalScore">QUALITY SCORE ${Math.max(0,Math.min(100,Number(s.score)||0))}/100</span></div></div>${statusPill(s.status)}</div>
     <div class="signalDivider"></div>
@@ -501,7 +501,7 @@ async function runAnalysis() {
     const displaySide=qualified?a.side:"WAIT";
     const biasSide=a.side||"NEUTRAL";
     const aiClass=ai.status==="active"&&a.aiApproved?"green":"gold";
-    const flags=[...(ai.confirmations||[]).map(x=>"✓ "+x),...(ai.riskFlags||[]).map(x=>"⚠ "+x)];
+    const flags=[...(ai.confirmations||[]) .map(x=>"<svg class=\"uiIcon uiIcon--small\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"/></svg> "+x),...(ai.riskFlags||[]).map(x=>"<svg class=\"uiIcon uiIcon--small\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 2.8 20h18.4L12 3Z\"/><path d=\"M12 9v5m0 3h.01\"/></svg> "+x)];
     const mtf=a.mtf||{}; const mtfText=`15m ${mtf.m15?.bias||"N/A"} · 30m ${mtf.m30?.bias||"N/A"} · 1h ${mtf.h1?.bias||"N/A"}`;
     const checks=(a.checks||[]).map(x=>`<div class="row between" style="gap:8px;font-size:12px"><span>${escapeHTML(x.name)} <span class="muted">${escapeHTML(x.detail||"")}</span></span><b>${x.points}/${x.max}</b></div>`).join("");
     const smc=a.ictSmc||{}; const liq=smc.liquidity||{}; const dr=smc.dealingRange||{};
